@@ -2,12 +2,12 @@ Variable,Rol,Descripción,Unidades,Tipo (UCI),Tipo en el análisis,Faltantes
 age,Característica,Edad,años,Entero,Numérica,sí
 bp,Característica,Presión arterial,mm/Hg,Entero,Numérica,sí
 sg,Característica,Gravedad específica (densidad) de la orina,—,Categórico,Ordinal (1.005 a 1.025),sí
-al,Característica,Albúmina en orina,—,Categórico,Ordinal (0 a 5),sí
-su,Característica,Azúcar en orina,—,Categórico,Ordinal (0 a 5),sí
+al,Característica,Albúmina en orina,—,Categórico,Ordinal (0 a 5; escala no documentada),sí
+su,Característica,Glucosa en orina (glucosuria; "sugar" en la fuente),—,Categórico,Ordinal (0 a 5; escala no documentada),sí
 rbc,Característica,Glóbulos rojos en orina,—,Binario,Nominal (normal / abnormal),sí
 pc,Característica,Células de pus,—,Binario,Nominal (normal / abnormal),sí
 pcc,Característica,Cúmulos de células de pus,—,Binario,Nominal (present / notpresent),sí
-ba,Característica,Bacterias,—,Binario,Nominal (present / notpresent),sí
+ba,Característica,Bacterias en orina,—,Binario,Nominal (present / notpresent; sin gradación),sí
 bgr,Característica,Glucosa en sangre aleatoria,mg/dl,Entero,Numérica,sí
 bu,Característica,Urea en sangre,mg/dl,Entero,Numérica,sí
 sc,Característica,Creatinina sérica,mg/dl,Continuo,Numérica,sí
