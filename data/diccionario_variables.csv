@@ -1,0 +1,26 @@
+Variable,Rol,Descripción,Unidades,Tipo (UCI),Tipo en el análisis,Faltantes
+age,Característica,Edad,años,Entero,Numérica,sí
+bp,Característica,Presión arterial,mm/Hg,Entero,Numérica,sí
+sg,Característica,Gravedad específica (densidad) de la orina,—,Categórico,Ordinal (1.005 a 1.025),sí
+al,Característica,Albúmina en orina,—,Categórico,Ordinal (0 a 5),sí
+su,Característica,Azúcar en orina,—,Categórico,Ordinal (0 a 5),sí
+rbc,Característica,Glóbulos rojos en orina,—,Binario,Nominal (normal / abnormal),sí
+pc,Característica,Células de pus,—,Binario,Nominal (normal / abnormal),sí
+pcc,Característica,Cúmulos de células de pus,—,Binario,Nominal (present / notpresent),sí
+ba,Característica,Bacterias,—,Binario,Nominal (present / notpresent),sí
+bgr,Característica,Glucosa en sangre aleatoria,mg/dl,Entero,Numérica,sí
+bu,Característica,Urea en sangre,mg/dl,Entero,Numérica,sí
+sc,Característica,Creatinina sérica,mg/dl,Continuo,Numérica,sí
+sod,Característica,Sodio,mEq/L,Entero,Numérica,sí
+pot,Característica,Potasio,mEq/L,Continuo,Numérica,sí
+hemo,Característica,Hemoglobina,g/dl,Continuo,Numérica,sí
+pcv,Característica,Volumen de células empaquetadas (hematocrito),%,Entero,Numérica,sí
+wbcc,Característica,Recuento de glóbulos blancos,células/mm³,Entero,Numérica,sí
+rbcc,Característica,Recuento de glóbulos rojos,millones/mm³,Continuo,Numérica,sí
+htn,Característica,Hipertensión,—,Binario,Nominal (yes / no),sí
+dm,Característica,Diabetes mellitus,—,Binario,Nominal (yes / no),sí
+cad,Característica,Enfermedad de las arterias coronarias,—,Binario,Nominal (yes / no),sí
+appet,Característica,Apetito,—,Binario,Nominal (good / poor),sí
+pe,Característica,Edema de pies,—,Binario,Nominal (yes / no),sí
+ane,Característica,Anemia,—,Binario,Nominal (yes / no),sí
+class,Objetivo,¿Enfermedad renal crónica?,—,Binario,Nominal (ckd / notckd),no
