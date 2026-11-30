@@ -90,8 +90,9 @@ def histogramas(df, cols, ncols=4, log_cols=()):
     return fig
 
 
-def boxplots_por_clase(df, cols, clase='diagnostico', ncols=4):
-    """Boxplot de cada variable numérica separado por la clase."""
+def boxplots_por_clase(df, cols, clase='diagnostico', ncols=4, log_cols=()):
+    """Boxplot de cada variable numérica separado por la clase.
+    Las variables en `log_cols` se dibujan con eje y logarítmico (solo visualización, Decisión 7)."""
     niveles = list(COLOR_CLASE)
     nrows = int(np.ceil(len(cols) / ncols))
     fig, axes = plt.subplots(nrows, ncols, figsize=(4 * ncols, 3 * nrows))
@@ -100,7 +101,10 @@ def boxplots_por_clase(df, cols, clase='diagnostico', ncols=4):
         bp = ax.boxplot(datos, tick_labels=niveles, patch_artist=True, widths=0.55)
         for patch, g in zip(bp['boxes'], niveles):
             patch.set_facecolor(COLOR_CLASE[g]); patch.set_alpha(0.55)
-        ax.set_title(c, fontsize=10)
+        if c in log_cols:
+            ax.set_yscale('log')
+        escala = ' (escala log)' if c in log_cols else ''
+        ax.set_title(f'{c}{escala}', fontsize=10)
     for ax in list(axes.flat)[len(cols):]:
         ax.axis('off')
     fig.tight_layout()
@@ -108,15 +112,21 @@ def boxplots_por_clase(df, cols, clase='diagnostico', ncols=4):
 
 
 def barras_por_clase(df, cols, clase='diagnostico', ncols=4):
-    """Porcentaje de pacientes ckd dentro de cada categoría de cada variable."""
+    """Porcentaje de pacientes ckd dentro de cada categoría de cada variable.
+    Sobre cada barra se indica el n de la categoría, para no sobreinterpretar las que tienen pocos casos."""
     nrows = int(np.ceil(len(cols) / ncols))
     fig, axes = plt.subplots(nrows, ncols, figsize=(4 * ncols, 2.8 * nrows))
     tasa_global = (df[clase] == 'ckd').mean() * 100
     for ax, c in zip(axes.flat, cols):
         t = df.groupby(c, observed=True)[clase].apply(lambda s: (s == 'ckd').mean() * 100)
-        ax.bar(t.index.astype(str), t.values, color=BRICK, alpha=0.7)
+        n_cat = df.groupby(c, observed=True)[clase].size()
+        barras = ax.bar(t.index.astype(str), t.values, color=BRICK, alpha=0.7)
+        for b, n in zip(barras, n_cat.values):
+            ax.text(b.get_x() + b.get_width() / 2, b.get_height() - 3, f'n={n}',
+                    ha='center', va='top', fontsize=7, color='white')
         ax.axhline(tasa_global, color=INK, ls='--', lw=1)
-        ax.set_ylim(0, 105); ax.set_title(c, fontsize=10); ax.set_ylabel('% ckd', fontsize=8)
+        ax.set_ylim(0, 118); ax.set_yticks(range(0, 101, 20))
+        ax.set_title(c, fontsize=10); ax.set_ylabel('% ckd', fontsize=8)
         ax.tick_params(axis='x', labelsize=8)
     for ax in list(axes.flat)[len(cols):]:
         ax.axis('off')
@@ -135,3 +145,64 @@ def heatmap_corr(corr, titulo, ax):
             ax.text(j, i, f'{corr.values[i, j]:.2f}', ha='center', va='center', fontsize=6.5)
     ax.set_title(titulo, fontsize=11)
     return im
+
+
+# ---------------------------------------------------------------------------
+# Frecuencias de variables categóricas (sección 2.4)
+# ---------------------------------------------------------------------------
+
+def _conteo(serie):
+    """Conteo por categoría, sin faltantes.
+
+    Las ordinales (categóricas ordenadas) conservan su orden natural;
+    las nominales se ordenan de mayor a menor frecuencia.
+    """
+    s = serie.dropna()
+    if isinstance(s.dtype, pd.CategoricalDtype) and s.cat.ordered:
+        return s.value_counts(sort=False)
+    return s.value_counts()
+
+
+def tabla_frecuencias(df, cols):
+    """Frecuencias absolutas y relativas de cada categoría.
+
+    El % se calcula sobre los datos observados de cada variable
+    (Decisión 4); los faltantes se informan en una columna aparte.
+    """
+    filas = []
+    for c in cols:
+        conteo = _conteo(df[c])
+        for categoria, n_cat in conteo.items():
+            filas.append({'Variable': c, 'Categoría': categoria, 'n': n_cat,
+                          '%': n_cat / conteo.sum() * 100,
+                          'n observados': conteo.sum(),
+                          'Faltantes': df[c].isna().sum()})
+    return pd.DataFrame(filas).set_index(['Variable', 'Categoría'])
+
+
+def barras_frecuencias(df, cols, ncols=4):
+    """Una barra por categoría con su % sobre los datos observados.
+
+    Cada barra muestra el % y el n, para no sobreinterpretar categorías
+    con muy pocos pacientes.
+    """
+    nfilas = int(np.ceil(len(cols) / ncols))
+    fig, axes = plt.subplots(nfilas, ncols, figsize=(4 * ncols, 3.2 * nfilas))
+    axes = np.atleast_1d(axes).ravel()
+    for ax, c in zip(axes, cols):
+        conteo = _conteo(df[c])
+        pct = conteo / conteo.sum() * 100
+        etiquetas = [str(k) for k in conteo.index]
+        barras = ax.bar(etiquetas, pct.values, color=TEAL)
+        for b, p, n_cat in zip(barras, pct.values, conteo.values):
+            ax.text(b.get_x() + b.get_width() / 2, p + 2, f'{p:.1f}%\n(n={n_cat})',
+                    ha='center', va='bottom', fontsize=7)
+        ax.set_title(f'{c} (n = {conteo.sum()}, faltantes = {df[c].isna().sum()})', fontsize=10)
+        ax.set_ylim(0, 125)
+        ax.set_yticks(range(0, 101, 20))
+        ax.set_ylabel('% de pacientes', fontsize=8)
+        ax.tick_params(axis='x', labelsize=7)
+    for ax in axes[len(cols):]:
+        ax.axis('off')
+    fig.tight_layout()
+    return fig
