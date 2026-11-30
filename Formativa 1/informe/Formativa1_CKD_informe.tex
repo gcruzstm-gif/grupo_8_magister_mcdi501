@@ -1,0 +1,363 @@
+\documentclass[11pt,a4paper]{article}
+
+% ===================== Codificación y fuentes =====================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+% ===================== Página y utilidades ========================
+\usepackage[left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{booktabs}
+
+% ===================== Etiquetas en español (sin babel) ===========
+\renewcommand{\contentsname}{Índice}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\refname}{Bibliografía}
+
+% ===================== Escala de grises (sin color) ================
+\definecolor{negro}{RGB}{0,0,0}
+\definecolor{gris}{RGB}{90,90,90}
+\definecolor{grisclaro}{RGB}{150,150,150}
+\definecolor{fillgray}{RGB}{175,175,175}
+
+% ===================== Hipervínculos (negro) =======================
+\hypersetup{colorlinks=true, linkcolor=negro, urlcolor=negro, citecolor=negro}
+
+% ===================== Estilo de títulos ===========================
+\titleformat{\section}{\large\bfseries\color{negro}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{negro}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.4em}{0.4em}
+\titlespacing*{\subsection}{0pt}{1.0em}{0.3em}
+
+% ===================== Pie de página ===============================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[L]{\footnotesize\color{gris}Magíster en Ciencia de Datos e Inteligencia Artificial}
+\fancyfoot[R]{\footnotesize\color{gris}\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% ===================== Comandos del docente ========================
+\newcommand{\guia}[1]{{\small\itshape\color{gris}#1}\par\vspace{0.15em}}
+\newcommand{\resp}{{\footnotesize\itshape\color{fillgray}[\,Desarrollen aquí\,]}\par\vspace{1.1em}}
+
+% Caja de información de la evaluación (escala de grises):
+\newtcolorbox{infobox}[1][Información de la evaluación]{colback=black!3,colframe=negro,
+  fonttitle=\bfseries,coltitle=white,title={#1},boxrule=0.6pt,arc=1pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,breakable}
+
+% Caja de conexión con evaluaciones previas (gris, sin color):
+\newtcolorbox{conexionbox}[1][Conexión con evaluaciones anteriores]{colback=black!6,colframe=gris,
+  fonttitle=\bfseries,coltitle=white,title={#1},boxrule=0.6pt,arc=1pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,breakable}
+
+% ===================== Datos del grupo (COMPLETAR) ==================
+\newcommand{\proyTitulo}{Indicadores clínicos asociados a la enfermedad renal crónica}
+\newcommand{\proyIntegrantes}{Cristopher Contreras, Gabriel Cruz, Giuliano Garcés, Ana Hermosilla}
+\newcommand{\proyDataset}{Chronic Kidney Disease (UCI Machine Learning Repository, 2015)}
+\newcommand{\proyDocente}{Jean Paul Maidana González}
+\newcommand{\proyFecha}{«30/11/2026»}
+\newcommand{\proyRepo}{\url{https://github.com/gcruzstm-gif/grupo_8_magister_mcdi501}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+
+\begin{document}
+\pagenumbering{gobble}
+
+\thispagestyle{empty}
+\begin{center}
+\vspace*{1.0cm}
+\includegraphics[height=4.4cm]{logo_unab.png}\\[1.3cm]
+
+{\footnotesize\color{gris}\MakeUppercase{Magíster en Ciencia de Datos e Inteligencia Artificial}}\\[0.15cm]
+{\footnotesize\color{grisclaro}MCDI501: Estadística Computacional para la Toma de Decisiones}\\[2.0cm]
+
+{\Large\bfseries\color{negro} Evaluación Formativa 1}\\[0.45cm]
+{\large\color{negro} Análisis Exploratorio e Inferencial (práctica)}\\[1.0cm]
+
+{\small\itshape\color{gris} Informe individual o grupal \textperiodcentered\ 0\,\% (formativa)}
+\end{center}
+
+\vspace{1.6cm}
+
+\begin{flushleft}
+\setlength{\extrarowheight}{5pt}
+\begin{tabular}{@{}>{\bfseries\color{negro}}l l@{}}
+Título del proyecto: & \proyTitulo \\
+Integrantes:         & \proyIntegrantes \\
+Dataset:             & \proyDataset \\
+Docente:             & \proyDocente \\
+Fecha:               & \proyFecha \\
+Repositorio GitHub:  & \proyRepo \\
+\end{tabular}
+\end{flushleft}
+
+\clearpage
+\pagenumbering{arabic}
+\begin{infobox}
+\textbf{Fase del proyecto:} Fase 2: Búsqueda y recopilación de información\\
+\textbf{Modalidad:} Grupal\qquad\textbf{Ponderación:} 0\,\% (formativa)\\
+\textbf{Entregable:} Informe en formato PDF, subido a Canvas\\
+\textbf{Resultado de aprendizaje (RA1):} aplicar conceptos fundamentales de probabilidad e inferencia estadística en la resolución de problemas de decisión bajo incertidumbre.\\
+\textbf{Indicadores:} ID1.2, ID1.3, ID1.4.
+\end{infobox}
+
+\vspace{0.5em}
+\tableofcontents
+\newpage
+
+\section{Introducción}
+\guia{Presenten brevemente el conjunto de datos definido por el equipo en la fase anterior del proyecto y el propósito de este informe de avance.}
+Para esta fase se trabajó con el conjunto \textit{Chronic Kidney Disease}, publicado en el UCI Machine Learning
+Repository (Rubini et al., 2015). Reúne 400 pacientes de un hospital de Tamil Nadu (India), descritos por 24
+atributos clínicos: 11 numéricos (análisis de sangre, edad y presión arterial), 3 ordinales (escalas del examen
+de orina) y 10 nominales binarios (antecedentes y signos clínicos). La variable objetivo, \texttt{class}, indica
+si el paciente tiene enfermedad renal crónica (ERC): 250 pacientes la tienen y 150 no.
+
+La decisión de fondo es clínica. La ERC avanza sin síntomas en sus primeras etapas, y en atención primaria hay
+que decidir a qué pacientes derivar a una evaluación renal completa con información limitada y exámenes de bajo
+costo. Este informe de avance es una primera caracterización estadística del conjunto: describe las variables,
+estima parámetros con intervalos de confianza y contrasta dos hipótesis sobre las diferencias entre pacientes con
+y sin ERC.
+
+\section{Aplicación de estadística descriptiva}
+\guia{(15 pts, ID1.2) Caractericen las variables del conjunto de datos mediante medidas de tendencia central, dispersión y representaciones gráficas adecuadas a cada tipo de variable.}
+\textbf{Calidad de los datos.} El archivo no tiene filas duplicadas, pero tres de sus líneas traían comas
+sobrantes y se corrigieron al leerlo. Solo 158 pacientes (39,5\,\%) tienen todas las variables completas, y 24
+de las 25 variables tienen algún faltante (Figura~\ref{fig:f1-panorama}b). Tres valores son incompatibles con la
+vida (un sodio de 4,5~mEq/L y potasios de 39 y 47~mEq/L) y se marcaron como faltantes. Se conservaron los 19
+menores de 18 años y los valores altos de creatinina y urea, esperables en pacientes renales graves. Como
+eliminar los casos incompletos descartaría más de la mitad de la muestra, cada cálculo usa los pacientes con dato
+en esa variable y se informa su $n$.
+
+\textbf{Variables numéricas.} La Tabla~\ref{tab:f1-desc} resume la tendencia central y la dispersión. La
+hemoglobina y el hematocrito son casi simétricos (asimetría $-0{,}34$ y $-0{,}43$), y en ellos la media
+representa bien al paciente típico. La creatinina, la urea y la glucosa tienen colas largas a la derecha: en la
+creatinina, la media (3,07~mg/dL) más que duplica a la mediana (1,30~mg/dL) y el coeficiente de variación llega
+a 187\,\%, de modo que la mediana y el rango intercuartílico (RIC) la describen mejor.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Medidas descriptivas de las variables numéricas (casos disponibles).}
+\label{tab:f1-desc}
+\begin{tabular}{lrrrrrr}
+\toprule
+Variable (unidad) & $n$ & Media & Mediana & Desv. est. & RIC & Asimetría \\
+\midrule
+Edad (años) & 391 & 51,48 & 55,00 & 17,17 & 22,5 & $-0{,}67$ \\
+Presión arterial (mm Hg) & 388 & 76,47 & 80,00 & 13,68 & 10,0 & 1,61 \\
+Glucosa (mg/dL) & 356 & 148,04 & 121,00 & 79,28 & 64,0 & 2,01 \\
+Urea (mg/dL) & 381 & 57,43 & 42,00 & 50,50 & 39,0 & 2,63 \\
+Creatinina (mg/dL) & 383 & 3,07 & 1,30 & 5,74 & 1,9 & 7,51 \\
+Sodio (mEq/L) & 312 & 137,96 & 138,00 & 7,18 & 7,0 & $-0{,}98$ \\
+Potasio (mEq/L) & 310 & 4,38 & 4,40 & 0,76 & 1,1 & 0,46 \\
+Hemoglobina (g/dL) & 348 & 12,53 & 12,65 & 2,91 & 4,7 & $-0{,}34$ \\
+Hematocrito (\%) & 329 & 38,88 & 40,00 & 8,99 & 13,0 & $-0{,}43$ \\
+Glóbulos blancos (cél./mm$^3$) & 294 & 8.406 & 8.000 & 2.944 & 3.300 & 1,62 \\
+Glóbulos rojos (mill./mm$^3$) & 269 & 4,71 & 4,80 & 1,03 & 1,5 & $-0{,}18$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{fig1_objetivo_faltantes.png}
+\caption{(a) Distribución de la variable objetivo. (b) Porcentaje de datos faltantes por variable.}
+\label{fig:f1-panorama}
+\end{figure}
+
+\textbf{Variable objetivo y categóricas.} El 62,5\,\% de los pacientes tiene ERC (Figura~\ref{fig:f1-panorama}a).
+Esa proporción la fijó el diseño del estudio, que reunió enfermos y un grupo de comparación, y no corresponde a la
+prevalencia poblacional. Entre las variables categóricas, el 36,9\,\% de los pacientes es hipertenso y el 34,4\,\%,
+diabético. Los glóbulos rojos en orina tienen 38,0\,\% de faltantes, por lo que sus proporciones son poco confiables.
+
+La Figura~\ref{fig:f1-dist} muestra tres formas distintas: la edad se concentra entre 40 y 70 años, con una cola
+de niños y jóvenes; la hemoglobina insinúa dos grupos, uno en torno a 10--11~g/dL y otro en torno a 15~g/dL; y la
+creatinina, aun en escala logarítmica, conserva una cola larga.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.0\textwidth]{fig2_distribuciones.png}
+\caption{Distribución de la edad, la hemoglobina y la creatinina sérica (escala logarítmica), con su media y mediana.}
+\label{fig:f1-dist}
+\end{figure}
+
+\textbf{Correlaciones.} Se usó la correlación de Spearman porque varias variables son asimétricas y tienen
+valores extremos (Figura~\ref{fig:f1-corr}). Las variables más asociadas al diagnóstico son la hemoglobina
+($\rho = -0{,}80$), el hematocrito ($-0{,}78$), los glóbulos rojos ($-0{,}73$) y la creatinina ($+0{,}71$). La
+hemoglobina, el hematocrito y los glóbulos rojos están muy correlacionados entre sí (0,76 a 0,87): miden casi lo
+mismo, la anemia. Lo mismo ocurre con la creatinina y la urea (0,70), dos marcadores de función renal.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{fig3_correlaciones.png}
+\caption{Correlaciones de Spearman entre las variables numéricas y con el diagnóstico (triángulo inferior).}
+\label{fig:f1-corr}
+\end{figure}
+
+\section{Estimación puntual e intervalos de confianza}
+\guia{(15 pts, ID1.3) Utilicen métodos de estimación puntual e intervalos de confianza para determinar parámetros poblacionales relevantes del conjunto de datos, interpretando los resultados.}
+Se estimaron parámetros poblacionales con un nivel de confianza del 95\,\% (Tabla~\ref{tab:f1-ic}). Para las
+medias se usó el intervalo $t$ de Student, $\bar{x} \pm t_{n-1,\,0{,}975}\, s/\sqrt{n}$, porque la desviación
+estándar poblacional es desconocida y los tamaños de muestra son moderados; con más de 300 pacientes por
+variable, el Teorema Central del Límite respalda su uso aunque la variable no sea normal (Wasserman, 2004). Para
+las proporciones se usó la aproximación normal (método de Wald), $\hat{p} \pm z_{0{,}975}\sqrt{\hat{p}(1-\hat{p})/n}$,
+y como comparación el intervalo de Wilson.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Estimación puntual e intervalos de confianza al 95\,\%.}
+\label{tab:f1-ic}
+\begin{tabular}{lrcl}
+\toprule
+Parámetro & Estimación & IC 95\,\% & Método \\
+\midrule
+Hemoglobina media (g/dL) & 12,53 & [12,22; 12,83] & $t$ de Student, $n = 348$ \\
+\quad con ERC & 10,65 & [10,35; 10,95] & $t$ de Student, $n = 204$ \\
+\quad sin ERC & 15,19 & [14,98; 15,40] & $t$ de Student, $n = 144$ \\
+Edad media (años) & 51,48 & [49,78; 53,19] & $t$ de Student, $n = 391$ \\
+Presión arterial media (mm Hg) & 76,47 & [75,10; 77,84] & $t$ de Student, $n = 388$ \\
+Proporción con hipertensión & 0,369 & [0,322; 0,417] & Wald, $n = 398$ \\
+Proporción con diabetes & 0,344 & [0,298; 0,391] & Wald, $n = 398$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Con un 95\,\% de confianza, la hemoglobina media poblacional se ubica entre 12,22 y 12,83~g/dL. El intervalo es
+estrecho (aproximadamente $\pm 0{,}31$~g/dL) porque la variable es casi simétrica y $n = 348$. Por grupo, la
+hemoglobina media es de 10,65~g/dL en los pacientes con ERC y de 15,19~g/dL en los pacientes sin ERC; los
+intervalos no se superponen y la media del grupo con ERC queda bajo el umbral de anemia de 12~g/dL que usa la
+Organización Mundial de la Salud para mujeres (World Health Organization, 2011). Los intervalos de Wald y Wilson
+de las proporciones difieren en menos de 0,2 puntos porcentuales, porque las proporciones están lejos de 0 y 1.
+
+Conviene declarar dos límites. Primero, los intervalos describen a una población \textit{como la del estudio}:
+la proporción de hipertensos y diabéticos depende de cuántos enfermos se incluyeron y no estima la prevalencia
+poblacional. Segundo, cada estimación usa solo los pacientes con dato; si los faltantes no fueran aleatorios,
+podrían introducir sesgo.
+
+\section{Aplicación de una prueba de hipótesis}
+\guia{(15 pts, ID1.4) Apliquen al menos una prueba de hipótesis básica, seleccionando el procedimiento adecuado según el tipo de variable y el nivel de significancia definido.}
+Se aplicaron dos pruebas con nivel de significancia $\alpha = 0{,}05$, valor convencional en estudios clínicos
+exploratorios: en esta fase el resultado orienta qué variables estudiar después y no decide un tratamiento.
+
+\subsection*{Prueba 1: hemoglobina en pacientes con y sin ERC}
+$H_0: \mu_{\text{con ERC}} = \mu_{\text{sin ERC}}$ frente a $H_1: \mu_{\text{con ERC}} \neq \mu_{\text{sin ERC}}$.
+
+\textbf{Selección y supuestos.} La hemoglobina es numérica y se compara entre dos grupos independientes, así que
+corresponde una prueba $t$. Ambos grupos son casi simétricos (asimetría $-0{,}32$ y $0{,}22$) y tienen más de 140
+pacientes, por lo que la media muestral es aproximadamente normal. La prueba de Levene rechaza la igualdad de
+varianzas ($p < 0{,}001$; desviaciones estándar de 2,19 y 1,28~g/dL), por lo que se usa la versión de Welch
+(Welch, 1947), que no la exige.
+
+\textbf{Resultado.} $t = -24{,}36$ con 335,5 grados de libertad y $p < 0{,}001$: se rechaza $H_0$. La hemoglobina
+media de los pacientes con ERC es 4,54~g/dL menor, IC~95\,\% [4,17; 4,91], y el tamaño del efecto es muy grande
+($d$ de Cohen $= -2{,}43$; Cohen, 1988). La Figura~\ref{fig:f1-hemo} muestra que las distribuciones casi no se
+superponen.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{fig4_hemoglobina.png}
+\caption{Hemoglobina según diagnóstico (rombo: media; línea punteada: umbral de anemia de 12~g/dL).}
+\label{fig:f1-hemo}
+\end{figure}
+
+\subsection*{Prueba 2: hipertensión y ERC}
+$H_0$: la hipertensión y la ERC son independientes, frente a $H_1$: están asociadas.
+
+\textbf{Selección y supuestos.} Ambas variables son nominales binarias, así que corresponde la prueba $\chi^2$ de
+independencia sobre una tabla de $2 \times 2$. La frecuencia esperada mínima es 54,7, muy por encima de 5, y por
+eso no se aplica la corrección de Yates.
+
+\textbf{Resultado.} $\chi^2 = 138{,}0$ con 1 grado de libertad y $p < 0{,}001$: se rechaza $H_0$, con una
+asociación fuerte (V de Cramér $= 0{,}59$). Los 147 hipertensos de la muestra tienen ERC, frente al 41,0\,\% de los
+no hipertensos. La Figura~\ref{fig:f1-antec} muestra que el patrón se repite con la diabetes, la anemia y el edema
+pedal: ningún paciente del grupo sin ERC presenta estos antecedentes. Esta separación perfecta no ocurre en la
+población, donde hay muchos hipertensos sin ERC; indica que el grupo de comparación se formó con personas sanas y
+que la magnitud de la asociación está inflada por el diseño.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{fig5_erc_por_antecedente.png}
+\caption{Porcentaje de pacientes con ERC según antecedente clínico, con IC~95\,\% de Wilson.}
+\label{fig:f1-antec}
+\end{figure}
+
+\section{Documentación de procedimientos y resultados}
+\guia{(15 pts) Documenten de forma clara, ordenada y completa los procedimientos estadísticos aplicados y los resultados obtenidos, de manera que el análisis sea trazable.}
+Todo el análisis se realizó en Python con pandas (McKinney, 2010), NumPy, SciPy (Virtanen et al., 2020) y
+matplotlib, y es reproducible fijando la semilla 42. El cuaderno \texttt{Formativa1\_CKD.ipynb}, disponible en el
+repositorio enlazado en la portada, sigue el mismo orden de este informe y genera todas sus figuras y tablas. Los
+procedimientos fueron:
+\begin{itemize}[leftmargin=1.2em,itemsep=0.1em]
+\item \textbf{Carga y calidad:} lectura tolerante del archivo ARFF con registro de las líneas corregidas,
+  conversión de tipos, revisión de faltantes, duplicados y rangos fisiológicos, y marcado de valores imposibles
+  como faltantes.
+\item \textbf{Descriptiva:} media, mediana, desviación estándar, RIC, coeficiente de variación y asimetría para las
+  variables numéricas; frecuencias y proporciones para las categóricas; histogramas, barras y una matriz de
+  correlaciones de Spearman.
+\item \textbf{Estimación:} intervalos $t$ para medias y de Wald y Wilson para proporciones, con casos disponibles.
+\item \textbf{Pruebas de hipótesis:} $t$ de Welch (\texttt{scipy.stats.ttest\_ind} con \texttt{equal\_var=False}),
+  precedida de la prueba de Levene, y $\chi^2$ de independencia (\texttt{scipy.stats.chi2\_contingency}), con
+  $\alpha = 0{,}05$ y tamaños de efecto ($d$ de Cohen y V de Cramér).
+\end{itemize}
+
+\section{Interpretación preliminar de resultados}
+\guia{(15 pts) Presenten interpretaciones preliminares claras y coherentes, vinculando los resultados obtenidos con el problema de decisión bajo incertidumbre.}
+Los resultados ofrecen tres lecturas para la decisión de derivar. La más sólida es la anemia: la hemoglobina es
+4,5~g/dL más baja en los pacientes con ERC, con un efecto muy grande, y está acompañada por el hematocrito y los
+glóbulos rojos. Un examen de sangre de rutina aporta, por lo tanto, información relevante para decidir a quién
+derivar. La segunda es que los antecedentes de hipertensión y diabetes, los factores de riesgo más reconocidos de
+la ERC, se asocian fuertemente al diagnóstico. La tercera es que la creatinina, el marcador directo de función
+renal, separa bien los grupos ($\rho = 0{,}71$), pero es justamente el examen que la decisión busca racionalizar;
+la hemoglobina, más simétrica y de rutina, podría servir como primer filtro.
+
+Queda una advertencia central. Los intervalos son estrechos y los valores $p$ muy pequeños, pero eso solo mide la
+incertidumbre de muestreo. La incertidumbre mayor está en el diseño: como el grupo de comparación son personas
+sanas, la muestra exagera las diferencias. En una consulta real habrá hipertensos y diabéticos sin ERC, y
+pacientes con anemia por otras causas, de modo que las diferencias encontradas son un límite superior de las que
+se observarán en la práctica. Son hipótesis de trabajo; las evaluaciones siguientes dirán si se sostienen.
+
+\section{Presentación formal del informe}
+\guia{(15 pts) Verifiquen redacción formal, uso adecuado de lenguaje estadístico y cumplimiento del formato solicitado antes de subir el PDF a Canvas.}
+Este informe se redactó en un registro formal, con uso preciso del lenguaje estadístico (estimación puntual,
+intervalo de confianza, valor $p$, nivel de significancia, tamaño del efecto) y siguiendo la estructura de la
+plantilla del curso. Las cifras se expresan con coma decimal, y todas las figuras y tablas se citan en el texto.
+Antes de la entrega, el equipo debe verificar que la portada esté completa (docente y fecha) y exportar el
+documento en formato PDF para subirlo a Canvas.
+
+\section{Participación en el foro}
+La actividad contempla publicar el producto en el foro de la semana y comentar al menos dos publicaciones de otros
+grupos. A continuación se incluye el aporte inicial preparado por el equipo.
+
+\subsection{Aporte inicial}
+\textbf{Asunto:} Ficha descriptiva --- \textit{Chronic Kidney Disease} (enfermedad renal crónica).
+
+Compartimos nuestra aproximación inicial. Elegimos un conjunto clínico: 400 pacientes de un hospital de India,
+descritos por 24 atributos (análisis de sangre, examen de orina y antecedentes), con el objetivo de distinguir a los
+pacientes con enfermedad renal crónica. Lo más interesante de la exploración fue: (1) solo el 39,5\,\% de los
+pacientes tiene todos los datos, y los faltantes se concentran en exámenes de laboratorio; (2) la hemoglobina es
+4,5~g/dL más baja en los pacientes con ERC (prueba $t$ de Welch, $p < 0{,}001$, $d = -2{,}43$); y (3) ningún
+paciente del grupo sin ERC es hipertenso ni diabético, lo que indica que los controles son personas sanas y que las
+asociaciones están infladas. Dejamos una duda para discutir: cuando el grupo de comparación no representa a la
+población que consulta, ¿cómo deberíamos ajustar la interpretación de las pruebas de hipótesis y de los intervalos?
+Agradecemos sus comentarios.
+
+\subsection{Comentarios a otros grupos}
+\textit{[Completar después de leer las publicaciones de al menos dos grupos: comentario fundamentado, con
+elementos estadísticos y respetuoso.]}
+
+\section*{Bibliografía}
+\addcontentsline{toc}{section}{Bibliografía}
+\par\noindent\hangindent=1.5em\hangafter=1 Cohen, J. (1988). \textit{Statistical power analysis for the behavioral sciences} (2.\textsuperscript{a} ed.). Lawrence Erlbaum Associates.\par\vspace{0.1em}
+\par\noindent\hangindent=1.5em\hangafter=1 McKinney, W. (2010). Data structures for statistical computing in Python. En \textit{Proceedings of the 9th Python in Science Conference} (pp.~56--61). \url{https://doi.org/10.25080/Majora-92bf1922-00a}\par\vspace{0.1em}
+\par\noindent\hangindent=1.5em\hangafter=1 Rubini, L., Soundarapandian, P., \& Eswaran, P. (2015). \textit{Chronic kidney disease} [Conjunto de datos]. UCI Machine Learning Repository. \url{https://archive.ics.uci.edu/dataset/336/chronic+kidney+disease}\par\vspace{0.1em}
+\par\noindent\hangindent=1.5em\hangafter=1 Virtanen, P., Gommers, R., Oliphant, T. E., Haberland, M., Reddy, T., Cournapeau, D., \ldots{} SciPy 1.0 Contributors. (2020). SciPy 1.0: Fundamental algorithms for scientific computing in Python. \textit{Nature Methods, 17}(3), 261--272. \url{https://doi.org/10.1038/s41592-019-0686-2}\par\vspace{0.1em}
+\par\noindent\hangindent=1.5em\hangafter=1 Wasserman, L. (2004). \textit{All of statistics: A concise course in statistical inference}. Springer.\par\vspace{0.1em}
+\par\noindent\hangindent=1.5em\hangafter=1 Welch, B. L. (1947). The generalization of ``Student's'' problem when several different population variances are involved. \textit{Biometrika, 34}(1--2), 28--35. \url{https://doi.org/10.1093/biomet/34.1-2.28}\par\vspace{0.1em}
+\par\noindent\hangindent=1.5em\hangafter=1 World Health Organization. (2011). \textit{Haemoglobin concentrations for the diagnosis of anaemia and assessment of severity} (WHO/NMH/NHD/MNM/11.1). \url{https://www.who.int/publications/i/item/WHO-NMH-NHD-MNM-11.1}\par\vspace{0.1em}
+
+\end{document}
