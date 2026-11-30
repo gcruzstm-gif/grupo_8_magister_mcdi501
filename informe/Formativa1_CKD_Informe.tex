@@ -118,7 +118,6 @@ Repositorio GitHub:  & \proyRepo \\
 
 % =====================================================================
 \section{Introducción}
-\guia{Presenten brevemente el conjunto de datos definido por el equipo en la fase anterior del proyecto y el propósito de este informe de avance.}
 
 Para esta fase se trabajó con el conjunto \textit{Chronic Kidney Disease}, publicado en el UCI Machine Learning Repository \cite{uci}. Reúne a 400 pacientes de un hospital de la India. Cada paciente está descrito por 24 mediciones clínicas (análisis de sangre, de orina y antecedentes médicos) y por su diagnóstico final: enfermedad renal crónica (\texttt{ckd}) o ausencia de ella (\texttt{notckd}).
 
@@ -133,7 +132,6 @@ Los datos son \textbf{transversales}: cada paciente se midió una sola vez, cuan
 
 % =====================================================================
 \section{Aplicación de estadística descriptiva}
-\guia{(15 pts, ID1.2) Caractericen las variables del conjunto de datos mediante medidas de tendencia central, dispersión y representaciones gráficas adecuadas a cada tipo de variable.}
 
 \subsection{Variables, tipos y ficha descriptiva}
 Las columnas originales son abreviaturas en inglés (\texttt{sc}, \texttt{pcv}, \texttt{bgr}...). Para facilitar la lectura, en el cuaderno se renombraron con su nombre en español según el archivo \path{data/diccionario_variables.csv}. UCI registra la densidad urinaria, la albúmina y la glucosa en orina como variables categóricas codificadas con números. En este análisis se tratan como \textbf{ordinales}: provienen de tiras reactivas, toman pocos niveles fijos y la distancia entre un nivel y el siguiente no es necesariamente la misma, por lo que promediarlas no tiene una interpretación clara. La Tabla~\ref{tab:ficha} resume la ficha descriptiva del conjunto.
@@ -270,7 +268,6 @@ Se usó el coeficiente de \textbf{Spearman} como medida principal, porque trabaj
 
 % =====================================================================
 \section{Estimación puntual e intervalos de confianza}
-\guia{(15 pts, ID1.3) Utilicen métodos de estimación puntual e intervalos de confianza para determinar parámetros poblacionales relevantes del conjunto de datos, interpretando los resultados.}
 
 Cada parámetro se estimó con un intervalo de confianza al 95\%. El método se eligió según la forma de la variable:
 \begin{itemize}[leftmargin=1.2em,itemsep=0.1em]
@@ -337,7 +334,6 @@ Las estimaciones por grupo sí tienen sentido clínico. En las seis variables de
 
 % =====================================================================
 \section{Aplicación de una prueba de hipótesis}
-\guia{(15 pts, ID1.4) Apliquen al menos una prueba de hipótesis básica, seleccionando el procedimiento adecuado según el tipo de variable y el nivel de significancia definido.}
 
 Se aplicaron cuatro procedimientos sobre los factores de riesgo, todos bilaterales y con nivel de significancia $\alpha = 0{,}05$. Además del valor $p$, se informa un tamaño del efecto, porque un valor $p$ pequeño no indica por sí solo que la diferencia sea grande.
 
@@ -436,7 +432,6 @@ Las seis correlaciones son positivas y significativas: a mayor edad, presión o 
 
 % =====================================================================
 \section{Documentación de procedimientos y resultados}
-\guia{(15 pts) Documenten de forma clara, ordenada y completa los procedimientos estadísticos aplicados y los resultados obtenidos, de manera que el análisis sea trazable.}
 
 Todo el análisis se hizo en Python con \texttt{pandas}, \texttt{numpy}, \texttt{scipy} y \texttt{matplotlib} \cite{pandas,scipy}, y es reproducible fijando la semilla 42. El repositorio del grupo se organiza así:
 \begin{itemize}[leftmargin=1.2em,itemsep=0.1em]
@@ -457,7 +452,6 @@ Los procedimientos aplicados fueron:
 
 % =====================================================================
 \section{Interpretación preliminar de resultados}
-\guia{(15 pts) Presenten interpretaciones preliminares claras y coherentes, vinculando los resultados obtenidos con el problema de decisión bajo incertidumbre.}
 
 De vuelta al problema de decisión (a quién priorizar en el tamizaje renal), los resultados responden las tres preguntas guía.
 
