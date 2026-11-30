@@ -90,7 +90,7 @@ def histogramas(df, cols, ncols=4, log_cols=()):
     return fig
 
 
-def boxplots_por_clase(df, cols, clase='class', ncols=4):
+def boxplots_por_clase(df, cols, clase='diagnostico', ncols=4):
     """Boxplot de cada variable numérica separado por la clase."""
     niveles = list(COLOR_CLASE)
     nrows = int(np.ceil(len(cols) / ncols))
@@ -107,7 +107,7 @@ def boxplots_por_clase(df, cols, clase='class', ncols=4):
     return fig
 
 
-def barras_por_clase(df, cols, clase='class', ncols=4):
+def barras_por_clase(df, cols, clase='diagnostico', ncols=4):
     """Porcentaje de pacientes ckd dentro de cada categoría de cada variable."""
     nrows = int(np.ceil(len(cols) / ncols))
     fig, axes = plt.subplots(nrows, ncols, figsize=(4 * ncols, 2.8 * nrows))
