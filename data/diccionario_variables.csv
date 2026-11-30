@@ -1,0 +1,26 @@
+Nombre,Variable original,Rol,Descripción,Unidades,Tipo (UCI),Tipo en el análisis,Faltantes
+edad,age,Característica,Edad,años,Entero,Numérica,sí
+presion_arterial,bp,Característica,Presión arterial,mm/Hg,Entero,Numérica,sí
+densidad_orina,sg,Característica,Gravedad específica (densidad) de la orina,—,Categórico,Ordinal (1.005 a 1.025),sí
+albumina_orina,al,Característica,Albúmina en orina,—,Categórico,Ordinal (0 a 5; escala no documentada),sí
+glucosa_orina,su,Característica,"Glucosa en orina (glucosuria; ""sugar"" en la fuente)",—,Categórico,Ordinal (0 a 5; escala no documentada),sí
+globulos_rojos_orina,rbc,Característica,Glóbulos rojos en orina,—,Binario,Nominal (normal / abnormal),sí
+celulas_pus,pc,Característica,Células de pus,—,Binario,Nominal (normal / abnormal),sí
+cumulos_pus,pcc,Característica,Cúmulos de células de pus,—,Binario,Nominal (present / notpresent),sí
+bacterias,ba,Característica,Bacterias en orina,—,Binario,Nominal (present / notpresent; sin gradación),sí
+glucosa_sangre,bgr,Característica,Glucosa en sangre aleatoria,mg/dl,Entero,Numérica,sí
+urea,bu,Característica,Urea en sangre,mg/dl,Entero,Numérica,sí
+creatinina,sc,Característica,Creatinina sérica,mg/dl,Continuo,Numérica,sí
+sodio,sod,Característica,Sodio,mEq/L,Entero,Numérica,sí
+potasio,pot,Característica,Potasio,mEq/L,Continuo,Numérica,sí
+hemoglobina,hemo,Característica,Hemoglobina,g/dl,Continuo,Numérica,sí
+hematocrito,pcv,Característica,Volumen de células empaquetadas (hematocrito),%,Entero,Numérica,sí
+leucocitos,wbcc,Característica,Recuento de glóbulos blancos,células/mm³,Entero,Numérica,sí
+eritrocitos,rbcc,Característica,Recuento de glóbulos rojos,millones/mm³,Continuo,Numérica,sí
+hipertension,htn,Característica,Hipertensión,—,Binario,Nominal (yes / no),sí
+diabetes,dm,Característica,Diabetes mellitus,—,Binario,Nominal (yes / no),sí
+enf_coronaria,cad,Característica,Enfermedad de las arterias coronarias,—,Binario,Nominal (yes / no),sí
+apetito,appet,Característica,Apetito,—,Binario,Nominal (good / poor),sí
+edema_pies,pe,Característica,Edema de pies,—,Binario,Nominal (yes / no),sí
+anemia,ane,Característica,Anemia,—,Binario,Nominal (yes / no),sí
+diagnostico,class,Objetivo,¿Enfermedad renal crónica?,—,Binario,Nominal (ckd / notckd),no
