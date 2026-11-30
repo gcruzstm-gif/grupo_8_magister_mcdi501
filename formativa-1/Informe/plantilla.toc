@@ -1,0 +1,18 @@
+\contentsline {section}{\numberline {1}Introducción}{2}{section.1}%
+\contentsline {section}{\numberline {2}Ficha descriptiva del conjunto de datos}{2}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Variables y clasificación por tipo}{2}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Calidad de los datos}{3}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Relaciones preliminares}{3}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Ficha descriptiva}{4}{subsection.2.4}%
+\contentsline {section}{\numberline {3}Aplicación de estadística descriptiva}{4}{section.3}%
+\contentsline {section}{\numberline {4}Estimación puntual e intervalos de confianza}{8}{section.4}%
+\contentsline {section}{\numberline {5}Aplicación de una prueba de hipótesis}{9}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Prueba \textit {t} de Welch: hemoglobina}{9}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Prueba \textit {U} de Mann-Whitney: creatinina sérica}{9}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Prueba $\chi ^2$ de independencia: hipertensión y ERC}{9}{subsection.5.3}%
+\contentsline {section}{\numberline {6}Documentación de procedimientos y resultados}{10}{section.6}%
+\contentsline {section}{\numberline {7}Interpretación preliminar de resultados}{10}{section.7}%
+\contentsline {section}{\numberline {8}Presentación formal del informe}{11}{section.8}%
+\contentsline {section}{\numberline {9}Participación en el foro}{11}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Aporte inicial}{11}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Comentarios a otros grupos}{12}{subsection.9.2}%

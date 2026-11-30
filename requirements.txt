@@ -1,0 +1,9 @@
+# Entorno para reproducir el cuaderno formativa-1/Formativa1_CKD_Codigo.ipynb
+# Instalación:  pip install -r requirements.txt
+# Probado con Python 3.11+
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+matplotlib>=3.8
+jupyter>=1.0
+ipykernel>=6.25

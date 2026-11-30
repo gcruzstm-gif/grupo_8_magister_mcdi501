@@ -1,0 +1,446 @@
+% !TEX root = plantilla.tex
+\documentclass[11pt,a4paper]{article}
+
+% ===================== Codificación y fuentes =====================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+% ===================== Página y utilidades ========================
+\usepackage[left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{xurl}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{float}
+\graphicspath{{figuras/}}
+
+% ===================== Etiquetas en español (sin babel) ===========
+\renewcommand{\contentsname}{Índice}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\refname}{Bibliografía}
+
+% ===================== Escala de grises (sin color) ================
+\definecolor{negro}{RGB}{0,0,0}
+\definecolor{gris}{RGB}{90,90,90}
+\definecolor{grisclaro}{RGB}{150,150,150}
+\definecolor{fillgray}{RGB}{175,175,175}
+
+% ===================== Hipervínculos (negro) =======================
+\hypersetup{colorlinks=true, linkcolor=negro, urlcolor=negro, citecolor=negro}
+
+% ===================== Estilo de títulos ===========================
+\titleformat{\section}{\large\bfseries\color{negro}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{negro}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.4em}{0.4em}
+\titlespacing*{\subsection}{0pt}{1.0em}{0.3em}
+
+% ===================== Pie de página ===============================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[L]{\footnotesize\color{gris}Magíster en Ciencia de Datos e Inteligencia Artificial}
+\fancyfoot[R]{\footnotesize\color{gris}\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% ===================== Comandos del docente ========================
+\newcommand{\guia}[1]{{\small\itshape\color{gris}#1}\par\vspace{0.15em}}
+\newcommand{\resp}{{\footnotesize\itshape\color{fillgray}[\,Desarrollen aquí\,]}\par\vspace{1.1em}}
+
+% Caja de información de la evaluación (escala de grises):
+\newtcolorbox{infobox}[1][Información de la evaluación]{colback=black!3,colframe=negro,
+  fonttitle=\bfseries,coltitle=white,title={#1},boxrule=0.6pt,arc=1pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,breakable}
+
+% Caja de conexión con evaluaciones previas (gris, sin color):
+\newtcolorbox{conexionbox}[1][Conexión con evaluaciones anteriores]{colback=black!6,colframe=gris,
+  fonttitle=\bfseries,coltitle=white,title={#1},boxrule=0.6pt,arc=1pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,breakable}
+
+% ===================== Datos del grupo ==================
+\newcommand{\proyTitulo}{Análisis exploratorio e inferencia de Enfermedad Renal Crónica, ERC.}
+%\newcommand{\proyTitulo}{Análisis exploratorio, inferencia, simulación y modelamiento predictivo sobre el conjunto de datos Chronic Kidney Disease (Enfermedad Renal Crónica, ERC).}
+
+\newcommand{\proyIntegrantes}{Cristopher Contreras Arlegui, Gabriel Cruz San Martín, Giuliano Garcés Vega, Ana Hermosilla Paz}
+\newcommand{\proyDataset}{Chronic Kidney Disease}
+\newcommand{\proyDocente}{Jean Paul Maidana González}
+\newcommand{\proyFecha}{02/12/2026}
+\newcommand{\proyRepo}{\url{https://github.com/gcruzstm-gif/grupo_8_magister_mcdi501}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+
+\begin{document}
+\pagenumbering{gobble}
+
+\thispagestyle{empty}
+\begin{center}
+\vspace*{1.0cm}
+\includegraphics[height=4.4cm]{logo_unab.png}\\[1.3cm]
+
+{\footnotesize\color{gris}\MakeUppercase{Magíster en Ciencia de Datos e Inteligencia Artificial}}\\[0.15cm]
+{\footnotesize\color{grisclaro}MCDI501: Estadística Computacional para la Toma de Decisiones}\\[2.0cm]
+
+{\Large\bfseries\color{negro} Evaluación Formativa 1}\\[0.45cm]
+{\large\color{negro} Análisis Exploratorio e Inferencial (práctica)}\\[1.0cm]
+\end{center}
+
+\vspace{1.6cm}
+
+\begin{flushleft}
+\setlength{\extrarowheight}{5pt}
+\begin{tabular}{@{}>{\bfseries\color{negro}}l p{10.5cm}@{}}
+Título del proyecto: & \proyTitulo \\
+Integrantes:         & \proyIntegrantes \\
+Dataset:             & \proyDataset \\
+Docente:             & \proyDocente \\
+Fecha:               & \proyFecha \\
+Repositorio GitHub:  & \proyRepo \\
+\end{tabular}
+\end{flushleft}
+
+\clearpage
+\pagenumbering{arabic}
+\begin{infobox}
+\textbf{Fase del proyecto:} Fase 2: Búsqueda y recopilación de información\\
+\textbf{Modalidad:} Grupal\qquad\textbf{Ponderación:} 0\,\% (formativa)\\
+\textbf{Entregable:} Informe en formato PDF, subido a Canvas\\
+\textbf{Resultado de aprendizaje (RA1):} aplicar conceptos fundamentales de probabilidad e inferencia estadística en la resolución de problemas de decisión bajo incertidumbre.\\
+\textbf{Indicadores:} ID1.1, ID1.2, ID1.3, ID1.4.
+\end{infobox}
+
+\vspace{0.5em}
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{Introducción}
+\guia{Presenten brevemente el conjunto de datos definido por el equipo en la fase anterior del proyecto y el propósito de este informe de avance.}
+
+La enfermedad renal crónica (ERC) es una pérdida progresiva y, en general, irreversible de la función de los riñones. En sus primeras etapas suele no dar síntomas, por lo que muchos pacientes llegan al diagnóstico cuando el daño ya es avanzado. Su detección oportuna depende de exámenes de laboratorio, y la decisión de derivar a un paciente a estudio nefrológico se toma, por lo general, con información incompleta.
+
+Para esta fase se trabajó con el conjunto \textit{Chronic Kidney Disease} del UCI Machine Learning Repository \cite{uci}. Reúne 400 pacientes atendidos durante unos dos meses en un hospital del estado de Tamil Nadu (India). Cada paciente se describe con 24 variables clínicas y de laboratorio y una variable objetivo, \texttt{class}, que indica si tiene ERC (\texttt{ckd}) o no (\texttt{notckd}).
+
+El problema de decisión bajo incertidumbre que orienta el análisis es el siguiente: \emph{ante un paciente que consulta, ¿qué variables rutinarias y de bajo costo permiten decidir si derivarlo a estudio nefrológico?} Este informe de avance hace una primera caracterización estadística del conjunto: ficha descriptiva de las variables, estadística descriptiva, estimación por intervalos de confianza y pruebas de hipótesis. Todos los cálculos están en el cuaderno adjunto, con semilla 42.
+
+% =====================================================================
+\section{Ficha descriptiva del conjunto de datos}
+\guia{(ID1.1) Analicen el conjunto de datos, clasifiquen sus variables según su tipo, describan posibles relaciones entre ellas y sinteticen todo en una ficha descriptiva.}
+
+\subsection{Variables y clasificación por tipo}
+El conjunto contiene 400 observaciones y 25 variables. La Tabla~\ref{tab:vars} las clasifica según su naturaleza estadística. El repositorio UCI registra la gravedad específica (\texttt{sg}), la albúmina (\texttt{al}) y el azúcar en orina (\texttt{su}) como nominales. Aquí se tratan como \textbf{ordinales}, porque sus niveles (por ejemplo, 0 a 5 en la albúmina) siguen un orden natural de intensidad. El resultado es: 9 variables cuantitativas continuas, 2 cuantitativas discretas, 3 cualitativas ordinales y 11 cualitativas nominales dicotómicas, incluida la variable objetivo.
+
+\begin{table}[H]
+\centering
+\caption{Diccionario de variables, tipo y porcentaje de datos faltantes.}
+\label{tab:vars}
+\footnotesize
+\begin{tabular}{@{}l l l l r@{}}
+\toprule
+Variable & Descripción & Unidad / niveles & Tipo & \% falt. \\
+\midrule
+\texttt{age}   & Edad & años & Cuantitativa discreta & 2,2 \\
+\texttt{bp}    & Presión arterial diastólica & mm Hg & Cuantitativa continua & 3,0 \\
+\texttt{bgr}   & Glucosa sanguínea aleatoria & mg/dL & Cuantitativa continua & 11,0 \\
+\texttt{bu}    & Urea sanguínea & mg/dL & Cuantitativa continua & 4,8 \\
+\texttt{sc}    & Creatinina sérica & mg/dL & Cuantitativa continua & 4,2 \\
+\texttt{sod}   & Sodio & mEq/L & Cuantitativa continua & 21,8 \\
+\texttt{pot}   & Potasio & mEq/L & Cuantitativa continua & 22,0 \\
+\texttt{hemo}  & Hemoglobina & g/dL & Cuantitativa continua & 13,0 \\
+\texttt{pcv}   & Hematocrito & \% & Cuantitativa continua & 17,8 \\
+\texttt{wbcc}  & Recuento de glóbulos blancos & células/mm$^3$ & Cuantitativa discreta & 26,5 \\
+\texttt{rbcc}  & Recuento de glóbulos rojos & millones/mm$^3$ & Cuantitativa continua & 32,8 \\
+\midrule
+\texttt{sg}    & Gravedad específica de la orina & 1,005 a 1,025 & Cualitativa ordinal & 11,8 \\
+\texttt{al}    & Albúmina en orina & 0 a 5 & Cualitativa ordinal & 11,5 \\
+\texttt{su}    & Azúcar en orina & 0 a 5 & Cualitativa ordinal & 12,2 \\
+\midrule
+\texttt{rbc}   & Glóbulos rojos en orina & normal / anormal & Nominal dicotómica & 38,0 \\
+\texttt{pc}    & Células de pus & normal / anormal & Nominal dicotómica & 16,2 \\
+\texttt{pcc}   & Cúmulos de células de pus & presente / ausente & Nominal dicotómica & 1,0 \\
+\texttt{ba}    & Bacterias & presente / ausente & Nominal dicotómica & 1,0 \\
+\texttt{htn}   & Hipertensión & sí / no & Nominal dicotómica & 0,5 \\
+\texttt{dm}    & Diabetes mellitus & sí / no & Nominal dicotómica & 0,5 \\
+\texttt{cad}   & Enfermedad coronaria & sí / no & Nominal dicotómica & 0,5 \\
+\texttt{appet} & Apetito & bueno / malo & Nominal dicotómica & 0,2 \\
+\texttt{pe}    & Edema pedal & sí / no & Nominal dicotómica & 0,2 \\
+\texttt{ane}   & Anemia & sí / no & Nominal dicotómica & 0,2 \\
+\texttt{class} & Diagnóstico de ERC (objetivo) & ckd / notckd & Nominal dicotómica & 0,0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Calidad de los datos}
+Antes del análisis se corrigieron tres problemas del archivo crudo:
+\begin{itemize}[leftmargin=1.2em,itemsep=0.1em]
+\item \textbf{Etiquetas con espacios o tabulaciones} (\texttt{"\textbackslash tno"} en \texttt{dm}, \texttt{"ckd\textbackslash t"} en \texttt{class}). Generaban categorías falsas y se normalizaron.
+\item \textbf{Valores fisiológicamente imposibles}: un sodio de 4,5 mEq/L y dos potasios de 39 y 47 mEq/L. Se interpretaron como errores de digitación y se marcaron como faltantes, sin eliminar las filas.
+\item \textbf{Datos faltantes} en 24 de las 25 variables (Figura~\ref{fig:panorama}b). Sólo 157 de los 400 pacientes tienen todas sus variables completas. Los faltantes se concentran en el grupo con ERC (por ejemplo, \texttt{rbc} falta en el 57,2\% de los enfermos y en el 6,0\% de los sanos), de modo que \textbf{no son completamente aleatorios} (no MCAR). Por eso, en esta fase no se imputan ni se descartan pacientes: cada cálculo usa los casos disponibles y se informa el $n$ efectivo.
+\end{itemize}
+
+\subsection{Relaciones preliminares}
+La exploración sugiere cuatro grupos de relaciones, que se cuantifican en la Sección~\ref{sec:desc}:
+\begin{enumerate}[leftmargin=1.4em,itemsep=0.1em]
+\item \textbf{Función renal}: la creatinina y la urea suben juntas ($\rho = 0{,}70$) y ambas se asocian con el diagnóstico.
+\item \textbf{Serie roja}: hemoglobina, hematocrito y recuento de glóbulos rojos están muy correlacionados entre sí ($\rho$ entre 0,76 y 0,87) y son menores en los pacientes con ERC, en línea con la anemia propia de la enfermedad renal \cite{kdigo}.
+\item \textbf{Orina}: la albúmina y la gravedad específica se relacionan con el daño renal (proteinuria y menor capacidad de concentrar la orina).
+\item \textbf{Comorbilidades}: la hipertensión y la diabetes, principales causas de ERC \cite{kdigo}, aparecen con frecuencia en los enfermos. La glucosa en sangre y el azúcar en orina también se asocian entre sí ($\rho = 0{,}60$).
+\end{enumerate}
+
+\subsection{Ficha descriptiva}
+\begin{conexionbox}[Ficha descriptiva: Chronic Kidney Disease]
+\small
+\textbf{Problema:} identificar variables clínicas y de laboratorio de bajo costo que orienten la decisión de derivar a un paciente a estudio nefrológico, en un contexto de incertidumbre diagnóstica.\\[0.2em]
+\textbf{Ámbito:} salud. \textbf{Fuente:} UCI Machine Learning Repository (2015), hospital de Tamil Nadu (India).\\[0.2em]
+\textbf{Unidad de análisis:} paciente. \textbf{Tamaño:} $n = 400$ (250 con ERC, 150 sin ERC).\\[0.2em]
+\textbf{Variable objetivo:} \texttt{class}, nominal dicotómica (ERC / sin ERC).\\[0.2em]
+\textbf{Variables explicativas (24):} 9 cuantitativas continuas (presión, glucosa, urea, creatinina, sodio, potasio, hemoglobina, hematocrito, glóbulos rojos); 2 cuantitativas discretas (edad, glóbulos blancos); 3 cualitativas ordinales (gravedad específica, albúmina, azúcar en orina); 10 nominales dicotómicas (hallazgos en orina, comorbilidades y síntomas).\\[0.2em]
+\textbf{Calidad:} faltantes en 24 variables (hasta 38\%), no aleatorios; 3 valores imposibles corregidos; sin duplicados.\\[0.2em]
+\textbf{Relaciones preliminares:} el diagnóstico se asocia con menor hemoglobina, hematocrito y gravedad específica, y con mayor creatinina, urea y albúmina ($|\rho| \geq 0{,}70$ en seis de ellas); fuerte colinealidad dentro de la serie roja; hipertensión y diabetes presentes sólo en enfermos.\\[0.2em]
+\textbf{Limitación clave:} muestra hospitalaria con un 62,5\% de casos y controles sin comorbilidades; no estima la prevalencia poblacional.
+\end{conexionbox}
+
+% =====================================================================
+\section{Aplicación de estadística descriptiva}\label{sec:desc}
+\guia{(15 pts, ID1.2) Caractericen las variables del conjunto de datos mediante medidas de tendencia central, dispersión y representaciones gráficas adecuadas a cada tipo de variable.}
+
+\textbf{Variables cuantitativas.} La Tabla~\ref{tab:desc} resume la tendencia central (media y mediana), la dispersión (desviación estándar y rango intercuartílico, RIC) y la forma (coeficiente de asimetría) de las once variables cuantitativas. La creatinina (asimetría 7,48), la urea (2,62) y la glucosa (2,00) tienen colas largas hacia la derecha: en ellas la media queda muy por encima de la mediana (3,07 frente a 1,30 mg/dL en la creatinina), así que la mediana y el RIC las describen mejor. Hemoglobina, hematocrito, glóbulos rojos y potasio son aproximadamente simétricos.
+
+\begin{table}[H]
+\centering
+\caption{Medidas descriptivas de las variables cuantitativas (casos disponibles).}
+\label{tab:desc}
+\footnotesize
+\begin{tabular}{@{}l r r r r r r r r@{}}
+\toprule
+Variable & $n$ & Media & Mediana & Desv. est. & RIC & Asimetría & Mín. & Máx. \\
+\midrule
+Edad (años)               & 391 & 51,48 & 55,00 & 17,17 & 22,5 & $-0{,}67$ & 2 & 90 \\
+Presión diastólica (mm Hg)& 388 & 76,47 & 80,00 & 13,68 & 10,0 & 1,60 & 50 & 180 \\
+Glucosa (mg/dL)           & 356 & 148,04 & 121,00 & 79,28 & 64,0 & 2,00 & 22 & 490 \\
+Urea (mg/dL)              & 381 & 57,43 & 42,00 & 50,50 & 39,0 & 2,62 & 1,5 & 391 \\
+Creatinina (mg/dL)        & 383 & 3,07 & 1,30 & 5,74 & 1,9 & 7,48 & 0,4 & 76 \\
+Sodio (mEq/L)             & 312 & 137,96 & 138,00 & 7,18 & 7,0 & $-0{,}98$ & 104 & 163 \\
+Potasio (mEq/L)           & 310 & 4,38 & 4,40 & 0,76 & 1,1 & 0,46 & 2,5 & 7,6 \\
+Hemoglobina (g/dL)        & 348 & 12,53 & 12,65 & 2,91 & 4,7 & $-0{,}33$ & 3,1 & 17,8 \\
+Hematocrito (\%)          & 329 & 38,88 & 40,00 & 8,99 & 13,0 & $-0{,}43$ & 9 & 54 \\
+Glóbulos blancos (cél/mm$^3$) & 294 & 8.406 & 8.000 & 2.944 & 3.300 & 1,61 & 2.200 & 26.400 \\
+Glóbulos rojos (mill/mm$^3$)  & 269 & 4,71 & 4,80 & 1,03 & 1,5 & $-0{,}18$ & 2,1 & 8,0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Variables cualitativas.} La variable objetivo no está balanceada: 250 pacientes con ERC (62,5\%) y 150 sin ERC (37,5\%) (Figura~\ref{fig:panorama}a). En las variables ordinales la moda es el nivel normal (\texttt{al} = 0 en 199 pacientes; \texttt{su} = 0 en 290). En las nominales predomina la ausencia de la condición: hay 147 hipertensos (36,9\%), 137 diabéticos (34,4\%) y 60 pacientes con anemia (15,0\%).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_panorama.png}
+\caption{(a) Distribución de la variable objetivo. (b) Porcentaje de datos faltantes por variable.}
+\label{fig:panorama}
+\end{figure}
+
+\textbf{Comparación por diagnóstico.} Las Figuras~\ref{fig:dist} y~\ref{fig:box} muestran que los dos grupos son muy distintos. La mediana de hemoglobina es de 10,9 g/dL en los pacientes con ERC y de 15,0 g/dL en los sanos. La creatinina, en escala logarítmica, casi no se superpone entre grupos (medianas 2,25 y 0,90 mg/dL). En los enfermos la glucosa presenta una cola derecha larga, que refleja la diabetes asociada. Los pacientes con ERC son, en promedio, mayores (mediana 59 frente a 46 años) y tienen menos sodio. El grupo sin ERC muestra una dispersión muy pequeña: ningún paciente sano tiene hemoglobina menor que 13 g/dL ni creatinina mayor que 1,2 mg/dL.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_distribuciones.png}
+\caption{Distribución de la hemoglobina, la creatinina (escala logarítmica) y la glucosa según diagnóstico. Las líneas discontinuas marcan la mediana de cada grupo.}
+\label{fig:dist}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_boxplots.png}
+\caption{Diagramas de caja de seis variables cuantitativas según diagnóstico.}
+\label{fig:box}
+\end{figure}
+
+\textbf{Correlaciones.} Se usó el coeficiente de Spearman ($\rho$) en lugar del de Pearson, porque varias variables son asimétricas, tienen valores extremos o son ordinales. Spearman mide asociación monótona y es robusto frente a esos problemas. La Figura~\ref{fig:corr} confirma las relaciones de la ficha. Las variables más asociadas con el diagnóstico (fila \texttt{ckd}) son la hemoglobina ($\rho = -0{,}80$), el hematocrito ($-0{,}78$), la gravedad específica ($-0{,}74$), los glóbulos rojos ($-0{,}73$), la creatinina ($0{,}71$) y la albúmina ($0{,}70$). El potasio no muestra asociación ($\rho = 0{,}00$). La correlación de 0,87 entre hemoglobina y hematocrito indica que ambas aportan casi la misma información.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{fig_correlacion.png}
+\caption{Matriz de correlaciones de Spearman entre variables cuantitativas, ordinales y el diagnóstico (\texttt{ckd} = 1 si tiene ERC).}
+\label{fig:corr}
+\end{figure}
+
+\textbf{Condiciones clínicas.} La Figura~\ref{fig:cat} compara la prevalencia de las diez condiciones nominales. En el grupo sin ERC ninguna está presente (0\%). Entre los enfermos, en cambio, destacan la hipertensión (59\%), la diabetes (55\%) y los glóbulos rojos anormales en orina (44\%). Este patrón indica que los controles fueron seleccionados como personas sanas, lo que debe considerarse al interpretar cualquier asociación.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{fig_categoricas.png}
+\caption{Prevalencia de cada condición clínica en pacientes con y sin ERC.}
+\label{fig:cat}
+\end{figure}
+
+% =====================================================================
+\section{Estimación puntual e intervalos de confianza}
+\guia{(15 pts, ID1.3) Utilicen métodos de estimación puntual e intervalos de confianza para determinar parámetros poblacionales relevantes del conjunto de datos, interpretando los resultados.}
+
+Se estimaron ocho parámetros con un nivel de confianza del 95\%. El método se eligió según el tipo de parámetro:
+\begin{itemize}[leftmargin=1.2em,itemsep=0.1em]
+\item \textbf{Medias}: intervalo $t$ de Student, $\bar{x} \pm t_{0{,}975;\,n-1}\, s/\sqrt{n}$. No requiere conocer $\sigma$ y, con estos tamaños de muestra, el Teorema Central del Límite (TCL) garantiza que la media muestral sea aproximadamente normal.
+\item \textbf{Proporciones}: intervalo de Wilson, más preciso que el de Wald cuando $\hat{p}$ se aleja de 0,5 o cuando $n$ es moderado.
+\item \textbf{Mediana de la creatinina}: intervalo \textit{bootstrap} percentil con 10.000 remuestreos (semilla 42). Se usa porque la creatinina es tan asimétrica que la media no la representa bien, y la mediana no tiene una fórmula cerrada sencilla para su error estándar.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Estimación puntual e intervalos de confianza al 95\%.}
+\label{tab:ic}
+\small
+\begin{tabular}{@{}l l r l r@{}}
+\toprule
+Parámetro & Método & Estimación & IC 95\% & $n$ \\
+\midrule
+Proporción con ERC en la muestra & Wilson & 0,625 & [0,577; 0,671] & 400 \\
+Edad media, con ERC (años) & $t$ & 54,54 & [52,34; 56,74] & 242 \\
+Edad media, sin ERC (años) & $t$ & 46,52 & [43,99; 49,05] & 149 \\
+Hemoglobina media, con ERC (g/dL) & $t$ & 10,65 & [10,35; 10,95] & 204 \\
+Hemoglobina media, sin ERC (g/dL) & $t$ & 15,19 & [14,98; 15,40] & 144 \\
+Mediana creatinina, con ERC (mg/dL) & \textit{bootstrap} & 2,25 & [2,05; 2,70] & 238 \\
+Mediana creatinina, sin ERC (mg/dL) & \textit{bootstrap} & 0,90 & [0,80; 1,00] & 145 \\
+Proporción de hipertensos, con ERC & Wilson & 0,588 & [0,526; 0,647] & 250 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_ic.png}
+\caption{Medias e intervalos de confianza al 95\% de la hemoglobina, el hematocrito y la edad según diagnóstico.}
+\label{fig:ic}
+\end{figure}
+
+\textbf{Interpretación.} Con un 95\% de confianza, la hemoglobina media de la población de pacientes con ERC de la que proviene la muestra está entre 10,35 y 10,95 g/dL. En la población sin ERC está entre 14,98 y 15,40 g/dL. Los intervalos están muy separados (Figura~\ref{fig:ic}). El intervalo de Welch para la diferencia de medias, $-4{,}54$ g/dL con IC 95\% [$-4{,}91$; $-4{,}17$], no contiene el cero: los enfermos tienen, en promedio, entre 4,2 y 4,9 g/dL menos de hemoglobina. La mediana de creatinina de los enfermos (2,25 mg/dL) es unas 2,5 veces la de los sanos, y su intervalo \textit{bootstrap} es asimétrico, como corresponde a una variable sesgada. Los intervalos de la edad son más anchos, porque esta variable tiene más dispersión, pero tampoco se superponen.
+
+La proporción de pacientes con ERC (0,625; IC 95\% [0,577; 0,671]) debe leerse con cautela. Refleja el diseño del estudio, que reclutó enfermos y controles en un hospital, y \emph{no} es una estimación de la prevalencia de ERC en la población general, que es muy inferior. Del mismo modo, cerca de 59\% de los pacientes con ERC son hipertensos (IC 95\% [52,6\%; 64,7\%]).
+
+% =====================================================================
+\section{Aplicación de una prueba de hipótesis}
+\guia{(15 pts, ID1.4) Apliquen al menos una prueba de hipótesis básica, seleccionando el procedimiento adecuado según el tipo de variable y el nivel de significancia definido.}
+
+Se aplicaron tres pruebas con nivel de significancia $\alpha = 0{,}05$. Cada una se eligió según el tipo de variable y la forma de su distribución. La normalidad se revisó primero con la prueba de Shapiro-Wilk:
+\begin{itemize}[leftmargin=1.2em,itemsep=0.1em]
+\item La hemoglobina es casi simétrica en ambos grupos (asimetría $-0{,}32$ y $0{,}22$). La prueba no rechaza normalidad en el grupo con ERC ($p = 0{,}116$). En el grupo sano sí la rechaza ($p = 0{,}002$), pero con $n = 144$ el TCL respalda una prueba de medias.
+\item La creatinina es extremadamente asimétrica en los enfermos (asimetría 6,23; $W = 0{,}46$; $p < 0{,}0001$), así que conviene una prueba basada en rangos.
+\end{itemize}
+
+\subsection{Prueba \textit{t} de Welch: hemoglobina}
+¿Difiere la hemoglobina media entre pacientes con y sin ERC? Se comparan las medias de una variable cuantitativa continua entre dos grupos independientes. La prueba de Levene rechaza la igualdad de varianzas (4,78 frente a 1,63; $p < 0{,}0001$), por lo que se usa la prueba $t$ de Welch, que no asume varianzas iguales:
+\[
+H_0:\ \mu_{\text{ERC}} = \mu_{\text{sin ERC}} \qquad \text{vs.} \qquad H_1:\ \mu_{\text{ERC}} \neq \mu_{\text{sin ERC}}.
+\]
+Con medias de 10,65 g/dL ($n = 204$) y 15,19 g/dL ($n = 144$), el estadístico es $t = -24{,}36$ (gl $\approx 335{,}5$), con valor $p < 0{,}0001$. \textbf{Se rechaza $H_0$}. El tamaño del efecto es muy grande ($d$ de Cohen $= -2{,}43$, muy por encima del umbral convencional de 0,8): la diferencia es estadísticamente significativa y además clínicamente relevante.
+
+\subsection{Prueba \textit{U} de Mann-Whitney: creatinina sérica}
+Por la fuerte asimetría de la creatinina, se usa la prueba no paramétrica de Mann-Whitney, que compara rangos en lugar de medias:
+\[
+\begin{aligned}
+H_0&: \text{la creatinina tiene la misma distribución en ambos grupos},\\
+H_1&: \text{las distribuciones difieren.}
+\end{aligned}
+\]
+Las medianas son 2,25 mg/dL (RIC 3,12; $n = 238$) y 0,90 mg/dL (RIC 0,50; $n = 145$). El resultado es $U = 31.842$ con $p < 0{,}0001$, por lo que \textbf{se rechaza $H_0$}. La correlación biserial de rangos, $r = 0{,}85$, indica un efecto muy grande. Dicho de otro modo, al tomar al azar un paciente con ERC y uno sin ella, el primero tiene la creatinina más alta en cerca del 92\% de los casos ($(1+r)/2$).
+
+\subsection{Prueba $\chi^2$ de independencia: hipertensión y ERC}
+Ambas variables son cualitativas dicotómicas, de modo que se usa una prueba $\chi^2$ de independencia sobre una tabla de contingencia $2\times2$, con corrección de continuidad de Yates:
+\[
+H_0: \text{hipertensión y ERC son independientes} \qquad \text{vs.} \qquad H_1: \text{están asociadas.}
+\]
+Se cumple el supuesto de frecuencias esperadas mayores o iguales a 5 (mínima 54,7). El resultado es $\chi^2 = 135{,}5$, gl $= 1$, $p < 0{,}0001$: \textbf{se rechaza $H_0$}, con una asociación fuerte (V de Cramér $= 0{,}58$). Los 147 hipertensos tienen ERC, mientras que entre los no hipertensos la proporción es de 41\%. Con el mismo procedimiento también resultan asociadas la diabetes ($\chi^2 = 121{,}3$; V $= 0{,}55$) y la anemia ($\chi^2 = 40{,}2$; V $= 0{,}32$), ambas con $p < 0{,}0001$.
+
+\begin{table}[H]
+\centering
+\caption{Resumen de las pruebas de hipótesis ($\alpha = 0{,}05$).}
+\label{tab:pruebas}
+\footnotesize
+\begin{tabular}{@{}l l l l l l@{}}
+\toprule
+Pregunta & Prueba & Estadístico & Valor $p$ & Efecto & Decisión \\
+\midrule
+Hemoglobina por diagnóstico & $t$ de Welch & $t = -24{,}36$ & $< 0{,}0001$ & $d = -2{,}43$ & Rechazar $H_0$ \\
+Creatinina por diagnóstico & $U$ de Mann-Whitney & $U = 31.842$ & $< 0{,}0001$ & $r = 0{,}85$ & Rechazar $H_0$ \\
+Hipertensión y ERC & $\chi^2$ de independencia & $\chi^2 = 135{,}5$ & $< 0{,}0001$ & V $= 0{,}58$ & Rechazar $H_0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Documentación de procedimientos y resultados}
+\guia{(15 pts) Documenten de forma clara, ordenada y completa los procedimientos estadísticos aplicados y los resultados obtenidos, de manera que el análisis sea trazable.}
+
+Todo el análisis se hizo en Python con \texttt{pandas}, \texttt{numpy}, \texttt{scipy} y \texttt{matplotlib} \cite{pandas,scipy}, y se reproduce fijando la semilla 42. El repositorio del grupo contiene:
+\begin{itemize}[leftmargin=1.2em,itemsep=0.1em]
+\item \path{data/raw/chronic_kidney_disease.csv}: datos originales, sin modificar.
+\item \path{data/processed/ckd_limpio.csv}: datos después de la limpieza descrita en la Sección~2.2, generados por el cuaderno.
+\item \path{formativa-1/Formativa1_CKD_Codigo.ipynb}: cuaderno con todo el código, organizado en los mismos bloques de este informe. Genera las seis figuras en \path{formativa-1/Informe/figuras/}.
+\item \texttt{requirements.txt}: dependencias necesarias para ejecutar el cuaderno. Se instalan con \texttt{pip~install~-r~requirements.txt}.
+\end{itemize}
+Los procedimientos aplicados fueron los siguientes:
+\begin{itemize}[leftmargin=1.2em,itemsep=0.1em]
+\item \textbf{Limpieza}: normalización de etiquetas (\texttt{str.strip}), reemplazo de valores imposibles por faltantes (sodio $< 100$; potasio $> 15$) y análisis de faltantes por grupo.
+\item \textbf{Descriptiva}: media, mediana, desviación estándar, RIC, coeficiente de variación y asimetría; frecuencias y modas para las cualitativas. Gráficos según el tipo de variable: barras para el objetivo, histogramas y diagramas de caja para las cuantitativas, gráfico de puntos para las prevalencias y mapa de calor para las correlaciones de Spearman.
+\item \textbf{Estimación}: intervalos $t$ para medias (\texttt{scipy.stats.t}), de Wilson para proporciones, \textit{bootstrap} percentil para medianas y de Welch para la diferencia de medias.
+\item \textbf{Pruebas}: Shapiro-Wilk y Levene como diagnóstico; \path{ttest_ind(equal_var=False)}, \path{mannwhitneyu} y \path{chi2_contingency}, todas con $\alpha = 0{,}05$ y con su respectivo tamaño de efecto ($d$ de Cohen, correlación biserial de rangos y V de Cramér).
+\end{itemize}
+
+% =====================================================================
+\section{Interpretación preliminar de resultados}
+\guia{(15 pts) Presenten interpretaciones preliminares claras y coherentes, vinculando los resultados obtenidos con el problema de decisión bajo incertidumbre.}
+
+Volviendo a la pregunta de decisión (¿a quién derivar a estudio nefrológico?), los resultados permiten tres lecturas preliminares.
+
+\textbf{Primera: los exámenes de sangre rutinarios discriminan con fuerza.} La hemoglobina y la creatinina separan a los grupos con efectos muy grandes ($d = -2{,}43$; $r = 0{,}85$), y sus intervalos de confianza no se superponen. En esta muestra, ningún paciente sano tiene hemoglobina menor que 13 g/dL ni creatinina mayor que 1,2 mg/dL, mientras que el 87,7\% de los enfermos tiene hemoglobina por debajo de 13 g/dL. Una regla simple, ``derivar si la hemoglobina es menor que 13 g/dL, la creatinina es mayor que 1,2 mg/dL o el paciente es hipertenso'', habría marcado al 91,2\% de los pacientes con ERC y a ninguno de los sanos. Estos exámenes son baratos y de uso habitual, lo que los hace atractivos como primer filtro.
+
+\textbf{Segunda: las comorbilidades orientan la sospecha.} La hipertensión y la diabetes se asocian fuertemente con la ERC (V de Cramér 0,58 y 0,55). Para la decisión, esto sugiere priorizar el tamizaje renal en pacientes hipertensos o diabéticos, lo que coincide con las recomendaciones clínicas \cite{kdigo}.
+
+\textbf{Tercera: la incertidumbre real es mayor de lo que sugieren los $p$-valores.} Hay tres advertencias para las fases siguientes:
+(i) la muestra es hospitalaria y los controles no presentan ninguna comorbilidad, por lo que los efectos están probablemente \emph{sobreestimados} respecto de la población general, donde habrá casos intermedios (por ejemplo, hipertensos sin ERC);
+(ii) los faltantes no son aleatorios y se concentran en los enfermos, lo que obliga a elegir con cuidado el método de imputación;
+(iii) la fuerte colinealidad de la serie roja (hemoglobina, hematocrito y glóbulos rojos) desaconseja usar las tres variables a la vez en un modelo.
+La regla anterior se construyó y se evaluó con los mismos datos, así que su desempeño es optimista. Son hipótesis de trabajo que las evaluaciones posteriores, con validación en datos independientes, deberán confirmar o descartar.
+
+% =====================================================================
+\section{Presentación formal del informe}
+\guia{(15 pts) Verifiquen redacción formal, uso adecuado de lenguaje estadístico y cumplimiento del formato solicitado antes de subir el PDF a Canvas.}
+
+El informe se redactó en un registro formal, con lenguaje estadístico preciso (tipo de variable, estimación puntual, intervalo de confianza, hipótesis nula y alternativa, valor $p$, nivel de significancia, tamaño del efecto) y siguiendo la estructura de la plantilla del curso. Todas las tablas y figuras están numeradas y se citan en el texto, y cada resultado puede rastrearse hasta una celda del cuaderno. Antes de la entrega, el equipo verificará los datos del encabezado y exportará el documento a PDF para subirlo a Canvas.
+
+% =====================================================================
+\section{Participación en el foro}
+La actividad pide publicar el producto en el foro de la semana y comentar al menos dos publicaciones de otros grupos. A continuación se incluyen el aporte inicial preparado por el equipo y dos comentarios modelo, que se ajustarán al contenido real de las publicaciones de los demás grupos.
+
+\subsection{Aporte inicial}
+\textbf{Asunto:} Ficha descriptiva: Chronic Kidney Disease (Grupo 8).
+
+Compartimos nuestra aproximación inicial. Elegimos un conjunto del ámbito de la salud: 400 pacientes de un hospital de India, descritos por 24 variables clínicas y de laboratorio, con el objetivo de distinguir a quienes tienen enfermedad renal crónica (ERC). Lo más interesante de la exploración:
+(1) el conjunto combina los cuatro tipos de variables (11 cuantitativas, 3 ordinales y 11 nominales), así que el preprocesamiento deberá tratar cada tipo por separado;
+(2) los datos faltantes llegan al 38\% en algunas variables y se concentran en los enfermos, por lo que no son aleatorios;
+(3) la hemoglobina y la creatinina separan casi por completo a los grupos (prueba $t$ de Welch, $d = -2{,}43$; Mann-Whitney, $r = 0{,}85$), y la hipertensión aparece sólo en pacientes con ERC.
+Dejamos una pregunta para discutir: con una separación tan marcada, ¿cómo evaluarían si los resultados se pueden generalizar, sabiendo que los controles fueron seleccionados como personas sanas? Agradecemos sus comentarios.
+
+\subsection{Comentarios a otros grupos}
+\textbf{Comentario 1} (a un grupo con datos faltantes): ``Muy clara su ficha. Como en nuestro caso, tienen variables con muchos faltantes. ¿Revisaron si el porcentaje de faltantes cambia según la variable objetivo? A nosotros nos mostró que los faltantes no eran aleatorios (57\% en enfermos frente a 6\% en sanos), y eso cambia la forma de imputar. Les sugerimos agregar esa comparación a la ficha.''
+
+\textbf{Comentario 2} (a un grupo con variables asimétricas): ``Buen trabajo con las medidas descriptivas. Vemos que algunas de sus variables tienen colas largas, igual que nuestra creatinina. Una sugerencia: en esos casos, comparar los grupos con medianas y una prueba de Mann-Whitney, o usar un intervalo \textit{bootstrap} para la mediana, entrega resultados más representativos que la media y la prueba $t$.''
+
+% =====================================================================
+\begin{thebibliography}{9}
+\bibitem{uci} Rubini, L. J., Soundarapandian, P. y Eswaran, P. (2015). \textit{Chronic Kidney Disease} [conjunto de datos]. UCI Machine Learning Repository. \url{https://archive.ics.uci.edu/dataset/336/chronic+kidney+disease}
+
+\bibitem{kdigo} Kidney Disease: Improving Global Outcomes (KDIGO) CKD Work Group (2013). KDIGO 2012 Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease. \textit{Kidney International Supplements}, 3(1), 1--150.
+
+\bibitem{scipy} Virtanen, P. et al. (2020). SciPy 1.0: Fundamental Algorithms for Scientific Computing in Python. \textit{Nature Methods}, 17, 261--272.
+
+\bibitem{pandas} McKinney, W. (2010). Data Structures for Statistical Computing in Python. \textit{Proc. 9th Python in Science Conf.}, 56--61.
+\end{thebibliography}
+
+\end{document}
