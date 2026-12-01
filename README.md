@@ -44,7 +44,7 @@ Dado que la enfermedad renal crónica (ERC) suele progresar de forma asintomáti
 │   ├── Formativa1_CKD_Informe.tex       # Informe técnico en LaTeX (plantilla oficial del curso)
 │   ├── Formativa1_CKD_Informe.pdf       # Informe compilado (entregable en Canvas)
 │   ├── logo_unab.png                    # Logo de la portada (archivo fijo, no se regenera)
-│   └── figuras/                         # Figuras del informe exportadas desde el notebook
+│   └── figuras/                         # Figuras del informe, exportadas a partir de los gráficos del notebook
 ├── Formativa1_CKD_Codigo.ipynb          # Cuaderno principal con el flujo completo del análisis
 ├── requirements.txt                     # Dependencias con versión fija
 └── README.md
@@ -102,7 +102,9 @@ Para garantizar la reproducibilidad (`SEED = 42`), el rigor clínico y la valide
 6. **Spearman como coeficiente de correlación principal:** Por la asimetría de varias variables y la conservación de los atípicos, se usa la correlación de Spearman, con Pearson solo como contraste.
 7. **Escala logarítmica solo en los gráficos:** Creatinina y urea se dibujan con eje logarítmico para poder ver su distribución; los cálculos se mantienen en la escala original.
 
-Además, el análisis separa las secuelas del daño renal (anemia, creatinina y urea elevadas) de los **factores de riesgo previos** (edad, presión arterial y glucosa), y centra las pruebas de hipótesis bilaterales ($\alpha = 0.05$) y el cálculo de tamaños del efecto en estos últimos por su utilidad para el tamizaje preventivo.
+Además, el análisis separa las secuelas del daño renal (anemia, creatinina y urea elevadas) de los **factores de riesgo previos** (edad, presión arterial y glucosa), y centra en estos últimos los intervalos de confianza, las pruebas de hipótesis bilaterales y el cálculo de tamaños del efecto, por su utilidad para el tamizaje preventivo.
+
+**Nivel de significancia:** se usa $\alpha = 0.05$, el estándar en investigación clínica, que equilibra el riesgo de declarar una asociación inexistente (error tipo I) con la capacidad de detectar diferencias reales en una muestra de este tamaño. Como se realizan diez contrastes, se verifica además la corrección de Bonferroni ($p < 0.005$), que todos cumplen.
 
 ## Resumen de Hallazgos
 
@@ -110,9 +112,11 @@ Además, el análisis separa las secuelas del daño renal (anemia, creatinina y 
 
 * **Proporción de pacientes con ERC:** El **62.5%** de la muestra tiene ERC (IC 95% Wald: `[57.8%, 67.2%]`; Wilson: `[57.7%, 67.1%]`). Esta cifra **no estima la frecuencia de la enfermedad**, porque el reparto de 250 enfermos y 150 controles se definió al construir el conjunto de datos.
 * **Proporciones con interpretación clínica:** Entre los pacientes con ERC, el **58.8%** es hipertenso (`[52.7%, 64.9%]`) y el **54.8%** es diabético (`[48.6%, 61.0%]`).
-* **Separación total entre grupos (`ckd` vs. `notckd`):** En las seis variables evaluadas, los intervalos de confianza al 95% de ambos grupos no se superponen:
-  * **Marcadores de consecuencia:** Los pacientes con `ckd` muestran medias significativamente inferiores de hemoglobina (`10.65` vs. `15.19 g/dl`), hematocrito (`32.94%` vs. `46.34%`) y eritrocitos (`3.95` vs. `5.38 millones/µL`), y medianas más que duplicadas de creatinina sérica (`2.20` vs. `0.90 mg/dl`) y urea en sangre (`53.0` vs. `33.0 mg/dl`).
-  * **Edad:** El grupo `ckd` tiene una edad media de **54.54 años** (`[52.34, 56.74]`) frente a **46.52 años** (`[43.99, 49.05]`) en `notckd`.
+* **Muestra completa:** Edad media de **51.5 años** (`[49.8, 53.2]`, $t$ de Student); medianas de glucosa en sangre **121 mg/dl** (`[117, 125]`), presión arterial **80 mm/Hg** (`[70, 80]`), creatinina sérica **1.3 mg/dl** (`[1.2, 1.5]`) y urea **42 mg/dl** (`[39, 46]`), por estadísticos de orden. Estos valores promedian a dos grupos muy distintos, por lo que las estimaciones principales son las de cada grupo.
+* **Comparación entre grupos (`ckd` vs. `notckd`):** En edad, glucosa, creatinina y urea los intervalos de confianza al 95% de ambos grupos no se superponen:
+  * **Factores de riesgo:** El grupo `ckd` tiene una edad media de **54.54 años** (`[52.34, 56.74]`) frente a **46.52 años** (`[43.99, 49.05]`) en `notckd`, y una glucosa mediana de **143.5 mg/dl** (`[130, 160]`) frente a **107.5 mg/dl** (`[102, 113]`).
+  * **Marcadores de función renal:** Medianas más que duplicadas de creatinina sérica (`2.20` vs. `0.90 mg/dl`) y mayores de urea en sangre (`53.0` vs. `33.0 mg/dl`).
+  * **Presión arterial (excepción):** Las medianas son `80` vs. `70 mm/Hg`, pero ambos intervalos van de `70` a `80` y se superponen, porque la presión se registró en múltiplos de 10 mm/Hg. La diferencia se evalúa formalmente con la prueba de Mann-Whitney.
 
 ### 2. Contrastes de Hipótesis y Correlaciones
 
