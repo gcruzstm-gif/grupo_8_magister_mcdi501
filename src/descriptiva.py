@@ -9,15 +9,17 @@ COLOR_CLASE = {'ckd': BRICK, 'notckd': TEAL}
 
 
 def tabla_numerica(df, cols):
-    """Medidas de tendencia central, dispersión y forma para variables numéricas.
-    Cada estadístico usa los casos disponibles de esa variable (opción A)."""
+    """Medidas de tendencia central, dispersión y forma (asimetría y curtosis) para variables numéricas.
+    Cada estadístico usa los casos disponibles de esa variable (opción A).
+    La curtosis se informa en exceso: vale 0 en una distribución normal."""
     filas = []
     for c in cols:
         x = df[c].dropna()
         q1, q3 = x.quantile([0.25, 0.75])
         filas.append({'Variable': c, 'n': len(x), 'Media': x.mean(), 'Mediana': x.median(),
                       'DE': x.std(ddof=1), 'RIC': q3 - q1, 'CV (%)': x.std(ddof=1) / x.mean() * 100,
-                      'Mín': x.min(), 'Máx': x.max(), 'Asimetría': x.skew()})
+                      'Mín': x.min(), 'Máx': x.max(), 'Asimetría': x.skew(),
+                      'Curtosis': x.kurt()})
     return pd.DataFrame(filas).set_index('Variable')
 
 
