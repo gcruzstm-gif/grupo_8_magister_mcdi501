@@ -162,7 +162,7 @@ La revisión de calidad llevó a cuatro decisiones, documentadas en la sección~
 \item \textbf{Textos.} Algunas categorías traían tabulaciones pegadas: el diagnóstico aparecía con tres niveles (\texttt{ckd}, \texttt{ckd\textbackslash t} y \texttt{notckd}). Se eliminaron los espacios sobrantes, sin pérdida de información.
 \item \textbf{Valores imposibles.} Un sodio de 4,5 y dos potasios de 39 y 47 mEq/L son incompatibles con la vida. Además, el registro con sodio 4,5 tiene sus valores desplazados una columna (la creatinina de 76 parece ser la urea). Se reemplazaron por faltantes ese sodio, esa creatinina y los dos potasios, en total 4 valores. Los valores extremos pero posibles (creatinina o urea muy altas en enfermos avanzados) se \textbf{conservaron}.
 \item \textbf{Datos faltantes.} Los faltantes llegan al 38\% en los glóbulos rojos en orina y al 32,8\% en los eritrocitos (Figura~\ref{fig:panorama}b). Eliminar a todo paciente incompleto dejaría solo 157 casos. Imputar con la mediana casi no cambia las medias, pero reduce artificialmente la desviación estándar (hasta un 18\%) y el ancho de los intervalos de confianza (hasta un 33\%). Por eso cada cálculo usa los \textbf{casos disponibles} de las variables involucradas y se informa su $n$.
-\item \textbf{Faltantes no aleatorios.} Los faltantes se concentran en los enfermos. Por ejemplo, los eritrocitos están disponibles para 143 de los 150 controles y para solo 126 de los 250 pacientes con ERC.
+\item \textbf{Faltantes no aleatorios.} Los faltantes se concentran en los enfermos. Por ejemplo, la glucosa en sangre está disponible para 144 de los 150 controles y solo para 212 de los 250 pacientes con ERC.
 \end{itemize}
 
 \begin{figure}[H]
@@ -271,10 +271,11 @@ Se usó el coeficiente de \textbf{Spearman} como medida principal, porque trabaj
 
 Cada parámetro se estimó con un intervalo de confianza al 95\%. El método se eligió según la forma de la variable:
 \begin{itemize}[leftmargin=1.2em,itemsep=0.1em]
-\item \textbf{Media} (variables simétricas: hemoglobina, hematocrito, eritrocitos y edad): intervalo $t$ de Student, $\bar{x} \pm t_{0{,}975;\,n-1}\, s/\sqrt{n}$, porque la desviación estándar poblacional es desconocida y se estima con la muestra.
-\item \textbf{Mediana} (variables asimétricas: creatinina y urea): intervalo por estadísticos de orden. No supone ninguna forma de la distribución; usa que el número de observaciones bajo la mediana sigue una distribución $\text{Binomial}(n;\,0{,}5)$ para elegir qué valores ordenados forman los extremos.
+\item \textbf{Media} (variable simétrica: edad): intervalo $t$ de Student, $\bar{x} \pm t_{0{,}975;\,n-1}\, s/\sqrt{n}$, porque la desviación estándar poblacional es desconocida y se estima con la muestra.
+\item \textbf{Mediana} (variables asimétricas: glucosa en sangre y presión arterial, los factores de riesgo modificables, y creatinina y urea, los marcadores de función renal): intervalo por estadísticos de orden. No supone ninguna forma de la distribución; usa que el número de observaciones bajo la mediana sigue una distribución $\text{Binomial}(n;\,0{,}5)$ para elegir qué valores ordenados forman los extremos.
 \item \textbf{Proporción}: intervalo de Wald, $\hat{p} \pm z_{0{,}975}\sqrt{\hat{p}(1-\hat{p})/n}$, verificado con el de Wilson.
 \end{itemize}
+Se eligieron estas variables para que las estimaciones conversen con las pruebas de hipótesis de la Sección~4, centradas en los factores de riesgo. Las variables hematológicas (hemoglobina, hematocrito y eritrocitos) se describen en la Sección~2, pero no se estiman aquí porque son consecuencias de la enfermedad y no factores de riesgo para el tamizaje.
 
 La muestra combina 250 enfermos y 150 controles en una proporción fijada por el diseño del conjunto de datos, no por la frecuencia real de la enfermedad. Por eso, las estimaciones sobre la muestra total sirven solo como referencia, y las que tienen interpretación clínica son las \textbf{calculadas por grupo} (Tabla~\ref{tab:icgrupos}).
 
@@ -287,10 +288,9 @@ La muestra combina 250 enfermos y 150 controles en una proporción fijada por el
 \toprule
 Parámetro & Método & $n$ & Estimación & IC 95\% \\
 \midrule
-Hemoglobina media (g/dl) & $t$ & 348 & 12,53 & [12,22; 12,83] \\
-Hematocrito medio (\%) & $t$ & 329 & 38,88 & [37,91; 39,86] \\
-Eritrocitos medios (mill/mm$^3$) & $t$ & 269 & 4,71 & [4,58; 4,83] \\
 Edad media (años) & $t$ & 391 & 51,48 & [49,78; 53,19] \\
+Glucosa en sangre mediana (mg/dl) & Est. de orden & 356 & 121,0 & [117,0; 125,0] \\
+Presión arterial mediana (mm/Hg) & Est. de orden & 388 & 80,0 & [70,0; 80,0] \\
 Creatinina mediana (mg/dl) & Est. de orden & 382 & 1,30 & [1,20; 1,50] \\
 Urea mediana (mg/dl) & Est. de orden & 381 & 42,0 & [39,0; 46,0] \\
 Proporción con ERC & Wald (Wilson) & 400 & 0,625 & [0,578; 0,672] ([0,577; 0,671]) \\
@@ -311,10 +311,9 @@ Diabéticos entre pacientes con ERC & Wald (Wilson) & 250 & 0,548 & [0,486; 0,61
 \cmidrule(lr){3-5}\cmidrule(l){6-8}
 Variable & Parámetro & $n$ & Est. & IC 95\% & $n$ & Est. & IC 95\% \\
 \midrule
-Hemoglobina (g/dl) & Media & 204 & 10,65 & [10,35; 10,95] & 144 & 15,19 & [14,98; 15,40] \\
-Hematocrito (\%) & Media & 183 & 32,94 & [31,89; 33,99] & 146 & 46,34 & [45,66; 47,01] \\
-Eritrocitos (mill/mm$^3$) & Media & 126 & 3,95 & [3,79; 4,10] & 143 & 5,38 & [5,28; 5,48] \\
 Edad (años) & Media & 242 & 54,54 & [52,34; 56,74] & 149 & 46,52 & [43,99; 49,05] \\
+Glucosa en sangre (mg/dl) & Mediana & 212 & 143,5 & [130,0; 160,0] & 144 & 107,5 & [102,0; 113,0] \\
+Presión arterial (mm/Hg) & Mediana & 240 & 80,0 & [70,0; 80,0] & 148 & 70,0 & [70,0; 80,0] \\
 Creatinina (mg/dl) & Mediana & 237 & 2,20 & [2,00; 2,70] & 145 & 0,90 & [0,80; 1,00] \\
 Urea (mg/dl) & Mediana & 237 & 53,0 & [48,0; 60,0] & 144 & 33,0 & [29,0; 37,0] \\
 \bottomrule
@@ -328,14 +327,16 @@ Urea (mg/dl) & Mediana & 237 & 53,0 & [48,0; 60,0] & 144 & 33,0 & [29,0; 37,0] \
 \label{fig:ic}
 \end{figure}
 
-\textbf{Interpretación.} Con un 95\% de confianza, la hemoglobina media de la muestra total está entre 12,22 y 12,83 g/dl. Ese valor, sin embargo, promedia a dos grupos muy distintos (10,65 y 15,19 g/dl) y no describe a ninguno: con 200 pacientes de cada grupo subiría a cerca de 12,9 g/dl sin que cambiara ningún paciente. Lo mismo ocurre con la proporción de ERC (62,5\%; IC 95\% [57,8\%; 67,2\%]). Refleja el reparto de 250 enfermos y 150 controles definido al construir los datos, y \emph{no} estima la frecuencia de la enfermedad ni en la población general ni en el hospital. Wald y Wilson coinciden hasta el primer decimal, lo que valida el método visto en clase.
+\textbf{Interpretación.} Con un 95\% de confianza, la edad media de la muestra total está entre 49,78 y 53,19 años. Ese valor, sin embargo, promedia a dos grupos distintos (54,54 y 46,52 años) y no describe bien a ninguno: con 200 pacientes de cada grupo bajaría a cerca de 50,5 años sin que cambiara ningún paciente. La glucosa mediana se ubica entre 117 y 125 mg/dl y la presión arterial mediana entre 70 y 80 mm/Hg. Si se hubiera usado la media, la glucosa quedaría cerca de 148 mg/dl y la creatinina cerca de 3 mg/dl, valores arrastrados por unos pocos pacientes extremos, lo que confirma el criterio de reportar medianas en las variables asimétricas. El intervalo de la presión es ancho en relación con su mediana porque la presión se registró en múltiplos de 10 mm/Hg: con tan pocos valores posibles, los extremos solo pueden caer en 70 u 80.
 
-Las estimaciones por grupo sí tienen sentido clínico. En las seis variables de la Tabla~\ref{tab:icgrupos}, los intervalos de ambos grupos quedan \textbf{completamente separados} (Figura~\ref{fig:ic}). Los pacientes con ERC tienen menos hemoglobina, hematocrito y eritrocitos, más creatinina y urea, y son unos 8 años mayores. Entre ellos, el 58,8\% es hipertenso y el 54,8\% diabético: más de la mitad presenta alguno de los dos principales factores de riesgo. La creatinina, la urea y la anemia son \emph{consecuencias} de la enfermedad, mientras que la edad, la presión arterial y la glucosa son \emph{factores de riesgo} que existen antes del daño renal. Por su utilidad para el tamizaje, las pruebas de hipótesis se centran en estos últimos.
+La proporción de ERC (62,5\%; IC 95\% [57,8\%; 67,2\%]) refleja el reparto de 250 enfermos y 150 controles definido al construir los datos, y \emph{no} estima la frecuencia de la enfermedad ni en la población general ni en el hospital. Wald y Wilson coinciden hasta el primer decimal, lo que valida el método visto en clase.
+
+Las estimaciones por grupo sí tienen sentido clínico. En la edad, la glucosa, la creatinina y la urea, los intervalos de ambos grupos quedan \textbf{completamente separados} (Tabla~\ref{tab:icgrupos} y Figura~\ref{fig:ic}). Los pacientes con ERC son unos 8 años mayores, tienen la glucosa más alta (mediana de 143,5 frente a 107,5 mg/dl) y presentan más creatinina y urea. La presión arterial es la excepción: las medianas son 80 y 70 mm/Hg, pero ambos intervalos van de 70 a 80 y se superponen. Esto no significa que no haya diferencia, sino que la mediana es poco sensible cuando los valores se registran en múltiplos de 10. La prueba de Mann-Whitney de la Sección~4.3, que usa la posición de todos los pacientes y no solo el valor central, permite evaluarla formalmente. Entre los pacientes con ERC, el 58,8\% es hipertenso y el 54,8\% diabético: más de la mitad presenta alguno de los dos principales factores de riesgo. La creatinina y la urea son \emph{consecuencias} de la enfermedad, mientras que la edad, la presión arterial y la glucosa son \emph{factores de riesgo} que existen antes del daño renal. Por su utilidad para el tamizaje, las pruebas de hipótesis se centran en estos últimos.
 
 % =====================================================================
 \section{Aplicación de una prueba de hipótesis}
 
-Se aplicaron cuatro procedimientos sobre los factores de riesgo, todos bilaterales y con nivel de significancia $\alpha = 0{,}05$. Además del valor $p$, se informa un tamaño del efecto, porque un valor $p$ pequeño no indica por sí solo que la diferencia sea grande.
+Se aplicaron cuatro procedimientos sobre los factores de riesgo, todos bilaterales y con nivel de significancia $\alpha = 0{,}05$. Se eligió este nivel porque es el estándar en investigación clínica: equilibra el riesgo de declarar una asociación inexistente (error tipo I) con la capacidad de detectar diferencias reales en una muestra de este tamaño. Además del valor $p$, se informa un tamaño del efecto, porque un valor $p$ pequeño no indica por sí solo que la diferencia sea grande.
 
 \subsection{Prueba \textit{t} de Welch: edad media según diagnóstico}
 \[
