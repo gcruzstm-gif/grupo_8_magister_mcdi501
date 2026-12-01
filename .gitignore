@@ -18,6 +18,10 @@ env/
 *.synctex(busy)
 *.out
 *.toc
+*.lof
+*.lot
+*.bbl
+*.blg
 
 # --- Editores y sistema operativo ---
 .vscode/
