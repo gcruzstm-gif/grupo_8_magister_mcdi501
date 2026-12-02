@@ -1,81 +1,130 @@
-# grupo_8_magister_mcdi501
+# Grupo_8_magister_mcdi501
 
-**MCDI501 · Estadística Computacional **
-Magíster en Ciencia de Datos e Inteligencia Artificial · Universidad Andrés Bello
+**Asignatura:** MCDI501 — Estadística Computacional para la Toma de Decisiones
+**Docente:** Jean Paul Maidana González
+**Dataset:** Chronic Kidney Disease ([UCI Machine Learning Repository, ID 336](https://archive.ics.uci.edu/dataset/336/chronic+kidney+disease))
 
-**Grupo 8:** Cristopher Contreras · Gabriel Cruz · Giuliano Garcés · Ana Hermosilla
+**Integrantes:**
 
-Repositorio del proyecto del curso: análisis exploratorio, inferencia, simulación y modelamiento predictivo sobre el conjunto de datos *Chronic Kidney Disease* (Enfermedad Renal Crónica, ERC).
+1. Giuliano Garcés
+2. Cristopher Contreras
+3. Gabriel Cruz
+4. Ana Hermosilla
+
+## Descripción y Contexto
+
+Este proyecto contiene el código reproducible y el informe técnico de la Evaluación Formativa 1. El estudio analiza **400 pacientes** de un hospital en la India con **24 mediciones clínicas** (exámenes de sangre, análisis de orina y antecedentes médicos) junto con su diagnóstico final (`ckd` o `notckd`).
+
+### Problema de decisión
+
+Dado que la enfermedad renal crónica (ERC) suele progresar de forma asintomática, el objetivo es identificar factores de riesgo clínicos y demográficos que permitan priorizar exámenes preventivos para una **detección temprana y personalizada**, respondiendo a tres preguntas guía:
+
+1. ¿Qué factores de riesgo (como edad, presión arterial y glucosa) se asocian a la presencia de enfermedad renal crónica?
+2. ¿Cómo se relacionan dichos factores con los marcadores directos de función renal (creatinina sérica y urea)?
+3. ¿Qué variables deberían considerarse en un futuro modelo de detección temprana?
+
+> **Alcance del estudio:** Al tratarse de datos transversales (medidos en un único momento cuando ya se conocía el diagnóstico), el análisis permite identificar asociaciones estadísticas con la enfermedad, pero no establecer causalidad ni predecir incidencia futura.
 
 ---
 
-## Problema de decisión
+## Estructura del Repositorio
 
-La enfermedad renal crónica avanza sin síntomas en sus primeras etapas. En atención primaria hay que decidir **a qué pacientes derivar a una evaluación renal completa**, con información incompleta y exámenes de bajo costo. Derivar de más satura la atención especializada; derivar de menos retrasa el diagnóstico.
-
-El proyecto identifica qué indicadores clínicos se asocian al diagnóstico de ERC, cuantifica la incertidumbre de esas asociaciones y, en las fases siguientes, construye y valida un modelo que apoye la decisión.
-
-## Datos
-
-* **Fuente:** Rubini, L., Soundarapandian, P., & Eswaran, P. (2015). *Chronic kidney disease* [Conjunto de datos]. UCI Machine Learning Repository. https://archive.ics.uci.edu/dataset/336/chronic+kidney+disease
-* **Contenido:** 400 pacientes de un hospital de Tamil Nadu (India), 24 atributos clínicos (11 numéricos, 3 ordinales y 10 nominales) y la variable objetivo `class` (250 con ERC y 150 sin ERC).
-* **Archivos originales** en `data/raw/`, sin modificar:
-  * `chronic_kidney_disease_full.arff`: datos con descripción en el encabezado (el que usan los cuadernos).
-  * `chronic_kidney_disease.arff`: los mismos datos sin la descripción.
-  * `chronic_kidney_disease.info.txt`: descripción de las variables.
-* **Conjunto limpio** en `data/processed/ckd_limpio.csv`. Lo genera la Sumativa 1 y es la entrada de las sumativas 2 y 3.
-
-**Problemas de calidad documentados:**
-
-* Tres filas del ARFF tienen comas sobrantes; los cuadernos las corrigen al leer el archivo.
-* Tres valores incompatibles con la vida (sodio de 4,5 mEq/L y potasios de 39 y 47 mEq/L) se marcan como faltantes.
-* Solo el 39,5 % de los pacientes tiene todas las variables completas, y los faltantes se concentran en el grupo con ERC.
-* El grupo sin ERC está formado por personas sanas: ninguno tiene hipertensión, diabetes ni anemia. Las asociaciones de la muestra son, por lo tanto, más fuertes que las de la población que consulta.
-
-## Estructura del repositorio
-
-```
-grupo_8_magister_mcdi501/
+```text
 ├── data/
-│   ├── raw/                   archivos originales del UCI, sin modificar
-│   └── processed/             ckd_limpio.csv (salida de la Sumativa 1)
-├── figuras/
-│   ├── formativa1/            figuras de la Formativa 1
-│   └── sumativa1/             figuras de la Sumativa 1
-├── Formativa 1/
-│   ├── Formativa1_CKD.ipynb                       cuaderno del grupo
-│   └── Formativa1_GiveMeSomeCredit_Codigo.ipynb   ejemplo del profesor (referencia)
-├── Sumativa 1/
-│   ├── Sumativa1_CKD.ipynb                        cuaderno del grupo
-│   └── Sumativa1_GiveMeSomeCredit_Codigo.ipynb    ejemplo del profesor (referencia)
-├── README.md
-└── requirements.txt           dependencias con versiones fijas
+│   ├── raw/
+│   │   └── chronic_kidney_disease.csv   # Dataset original de UCI (inmutable)
+│   ├── processed/
+│   │   └── ckd_limpio.csv               # Dataset limpio generado por el notebook
+│   └── diccionario_variables.csv        # Mapeo de nombres, unidades y tipos de variable
+├── src/
+│   ├── descriptiva.py                   # Tablas de resumen, asimetría, frecuencias y gráficos
+│   ├── inferencia.py                    # Estimación de IC 95% (t de Student, estadísticos de orden y Wald/Wilson)
+│   └── pruebas.py                       # Contrastes bilaterales (Welch, Chi-cuadrado, Mann-Whitney, Spearman)
+├── informe/
+│   ├── Formativa1_CKD_Informe.tex       # Informe técnico en LaTeX (plantilla oficial del curso)
+│   ├── Formativa1_CKD_Informe.pdf       # Informe compilado (entregable en Canvas)
+│   ├── logo_unab.png                    # Logo de la portada (archivo fijo, no se regenera)
+│   └── figuras/                         # Figuras del informe, exportadas a partir de los gráficos del notebook
+├── Formativa1_CKD_Codigo.ipynb          # Cuaderno principal con el flujo completo del análisis
+├── requirements.txt                     # Dependencias con versión fija
+└── README.md
 ```
 
-## Cómo ejecutar los cuadernos
+## Requisitos y Ejecución
 
-Requisitos: Python 3.10 o superior y Git.
+### Dependencias principales
 
-```powershell
-git clone https://github.com/gcruzstm-gif/grupo_8_magister_mcdi501.git
-cd grupo_8_magister_mcdi501
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
+* Python 3.11 o superior (el proyecto se desarrolla con Python 3.13)
+* `numpy`, `pandas`, `scipy`, `matplotlib` y `jinja2`
+* `ipykernel` / `jupyterlab` para ejecutar el cuaderno
 
-En macOS o Linux, el entorno se activa con `source .venv/bin/activate`.
+Las versiones exactas están en `requirements.txt`.
 
-Luego, en VS Code o Jupyter:
+### Instrucciones de uso
 
-1. Abrir el cuaderno de la evaluación.
-2. Seleccionar el kernel del entorno `.venv`.
-3. Ejecutar *Restart & Run All*.
+1. Clona este repositorio y mantén intacta la estructura de carpetas `data/` y `src/`.
+2. Crea y activa un entorno virtual en la raíz del repositorio (no guardes archivos del proyecto dentro de `.venv/`):
 
-Los cuadernos encuentran la carpeta `data/` desde cualquier subcarpeta del repositorio. La semilla está fijada en `42`, así que los resultados se reproducen exactamente. Cada cuaderno guarda sus figuras en `figuras/` y la Sumativa 1 regenera `data/processed/ckd_limpio.csv`.
+   ```powershell
+   python -m venv .venv
+   .venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+   ```
 
-**Importante:** los cuadernos deben quedar **fuera** de la carpeta `.venv`. Python crea dentro de ella un `.gitignore` que excluye todo su contenido, de modo que un archivo guardado ahí no se sube a GitHub.
+3. Abre `Formativa1_CKD_Codigo.ipynb`, selecciona el kernel de `.venv` y ejecuta las celdas en orden. El cuaderno regenera `data/processed/ckd_limpio.csv`, las tablas estadísticas y las figuras.
 
-## Dependencias
+### Compilar el informe LaTeX
 
-Versiones fijas en `requirements.txt`: `numpy`, `pandas`, `scipy`, `matplotlib` e `ipykernel`.
+El informe usa la plantilla oficial del curso y se compila con `pdflatex`. La carpeta `informe/` es autocontenida: el `.tex`, `logo_unab.png` y `figuras/` deben quedar juntos.
+
+* **VS Code:** con la extensión *LaTeX Workshop* y una distribución de LaTeX instalada (MiKTeX o TeX Live), abre `informe/Formativa1_CKD_Informe.tex` y guarda (`Ctrl+S`) para compilar; `Ctrl+Alt+V` muestra el PDF.
+* **Terminal:**
+
+  ```powershell
+  cd informe
+  pdflatex Formativa1_CKD_Informe.tex
+  pdflatex Formativa1_CKD_Informe.tex   # segunda pasada para el índice
+  ```
+
+* **Overleaf:** *New Project → Upload Project* y sube la carpeta `informe/` comprimida en `.zip`.
+
+Los archivos temporales de LaTeX (`.aux`, `.log`, `.toc`, etc.) están excluidos en `.gitignore`; solo se versionan el `.tex`, el `.pdf`, el logo y las figuras.
+
+## Decisiones Técnicas y Metodológicas
+
+Para garantizar la reproducibilidad (`SEED = 42`), el rigor clínico y la validez estadística frente a las particularidades del dataset (`n = 400`, 24 variables clínicas y diagnóstico `ckd`/`notckd`), se tomaron siete decisiones documentadas en el cuaderno:
+
+1. **Estandarización y limpieza de etiquetas:** Se renombraron las 25 columnas mediante `diccionario_variables.csv` y se sanearon cadenas con tabulaciones/espacios residuales (`\t`) que fragmentaban categorías (ej. `ckd\t` vs. `ckd`).
+2. **Tipificación estadística explícita:** Las mediciones de tira reactiva (`densidad_orina`, `albumina_orina`, `glucosa_orina`) se modelaron como **categóricas ordinales**, diferenciándolas de las 11 variables numéricas y las 10 nominales.
+3. **Depuración de valores clínicamente imposibles:** Tras verificar la ausencia de registros duplicados, se reemplazaron por `NaN` 4 valores: sodio en `4.5 mEq/L`, potasio en `39` y `47 mEq/L` y, en el mismo paciente del sodio, una creatinina de `76 mg/dl` que pertenece a un registro con valores desplazados una columna. Se conservaron los valores extremos reales propios de estadios avanzados de enfermedad renal crónica (ERC).
+4. **Manejo de datos faltantes mediante casos completos por análisis:** Solo el 39.2% de los pacientes (157/400) posee registros completos en todas las variables. Se descartó la imputación simple en esta etapa porque subestimaba artificialmente la desviación estándar (hasta en 18%) y estrechaba los IC al 95% (hasta en 33%). Cada cálculo utiliza los casos disponibles reportando su tamaño muestral efectivo ($n$).
+5. **Elección de estadísticos según asimetría:** Se aplicó el umbral $|\text{asimetría}| > 1$ para decidir entre resúmenes paramétricos (**media y DE**) o robustos (**mediana y RIC**), evitando distorsiones en marcadores altamente sesgados como creatinina sérica, urea y glucosa. La curtosis en exceso (0 en una distribución normal) refuerza esta decisión: la creatinina (`37.1`), la urea (`9.4`) y la presión arterial (`8.7`) tienen colas muy pesadas, por lo que su media y su DE quedan dominadas por unos pocos pacientes extremos, mientras que la edad y las variables hematológicas tienen curtosis cercana a 0.
+6. **Spearman como coeficiente de correlación principal:** Por la asimetría de varias variables y la conservación de los atípicos, se usa la correlación de Spearman, con Pearson solo como contraste.
+7. **Escala logarítmica solo en los gráficos:** Creatinina y urea se dibujan con eje logarítmico para poder ver su distribución; los cálculos se mantienen en la escala original.
+
+Además, el análisis separa las secuelas del daño renal (anemia, creatinina y urea elevadas) de los **factores de riesgo previos** (edad, presión arterial y glucosa), y centra en estos últimos los intervalos de confianza, las pruebas de hipótesis bilaterales y el cálculo de tamaños del efecto, por su utilidad para el tamizaje preventivo.
+
+**Nivel de significancia:** se usa $\alpha = 0.05$, el estándar en investigación clínica, que equilibra el riesgo de declarar una asociación inexistente (error tipo I) con la capacidad de detectar diferencias reales en una muestra de este tamaño. Como se realizan diez contrastes, se verifica además la corrección de Bonferroni ($p < 0.005$), que todos cumplen.
+
+## Resumen de Hallazgos
+
+### 1. Estimación por Intervalos de Confianza (IC 95%)
+
+* **Proporción de pacientes con ERC:** El **62.5%** de la muestra tiene ERC (IC 95% Wald: `[57.8%, 67.2%]`; Wilson: `[57.7%, 67.1%]`). Esta cifra **no estima la frecuencia de la enfermedad**, porque el reparto de 250 enfermos y 150 controles se definió al construir el conjunto de datos.
+* **Proporciones con interpretación clínica:** Entre los pacientes con ERC, el **58.8%** es hipertenso (`[52.7%, 64.9%]`) y el **54.8%** es diabético (`[48.6%, 61.0%]`).
+* **Muestra completa:** Edad media de **51.5 años** (`[49.8, 53.2]`, $t$ de Student); medianas de glucosa en sangre **121 mg/dl** (`[117, 125]`), presión arterial **80 mm/Hg** (`[70, 80]`), creatinina sérica **1.3 mg/dl** (`[1.2, 1.5]`) y urea **42 mg/dl** (`[39, 46]`), por estadísticos de orden. Estos valores promedian a dos grupos muy distintos, por lo que las estimaciones principales son las de cada grupo.
+* **Comparación entre grupos (`ckd` vs. `notckd`):** En edad, glucosa, creatinina y urea los intervalos de confianza al 95% de ambos grupos no se superponen:
+  * **Factores de riesgo:** El grupo `ckd` tiene una edad media de **54.54 años** (`[52.34, 56.74]`) frente a **46.52 años** (`[43.99, 49.05]`) en `notckd`, y una glucosa mediana de **143.5 mg/dl** (`[130, 160]`) frente a **107.5 mg/dl** (`[102, 113]`).
+  * **Marcadores de función renal:** Medianas más que duplicadas de creatinina sérica (`2.20` vs. `0.90 mg/dl`) y mayores de urea en sangre (`53.0` vs. `33.0 mg/dl`).
+  * **Presión arterial (excepción):** Las medianas son `80` vs. `70 mm/Hg`, pero ambos intervalos van de `70` a `80` y se superponen, porque la presión se registró en múltiplos de 10 mm/Hg. La diferencia se evalúa formalmente con la prueba de Mann-Whitney.
+
+### 2. Contrastes de Hipótesis y Correlaciones
+
+* **Edad y tramos etarios:** Los pacientes con ERC son en promedio **8.03 años mayores** ($t$ de Welch $= 4.721$, $p = 3.44 \times 10^{-6}$, $d = 0.49$). Al estratificar por edad ($\chi^2 = 33.68$, $V = 0.29$), la proporción de ERC sube de **41%** en menores de 40 años a **78%** en pacientes de 60 años o más.
+* **Factores modificables ($U$ de Mann-Whitney):** Quienes padecen ERC registran medianas significativamente mayores de **glucosa en sangre** (`143.5` vs. `107.5 mg/dl`; $U = 22813.0$, $p = 2.35 \times 10^{-15}$, $r_{\text{biserial}} = 0.49$) y **presión arterial** (`80.0` vs. `70.0 mm/Hg`; $U = 23643.5$, $p = 1.57 \times 10^{-8}$, $r_{\text{biserial}} = 0.33$).
+* **Relación con la función renal (Spearman $\rho$):** Edad, presión arterial y glucosa presentan correlaciones positivas significativas ($p < 0.001$) pero de intensidad débil a moderada con creatinina ($\rho$ entre `0.301` y `0.359`) y urea ($\rho$ entre `0.184` y `0.309`), acompañando al deterioro renal sin explicarlo de forma aislada.
+
+### 3. Implicaciones y Limitaciones
+
+* **Recomendación para modelamiento:** Edad ($\ge 60$ años), glucosa en sangre y presión arterial —junto con antecedentes de hipertensión y diabetes— son variables de rutina y modificables idóneas para priorizar tamizaje e integrar el modelo predictivo de las siguientes etapas.
+* **Limitaciones del alcance:** Estudio transversal de un solo centro hospitalario (establece asociación, no causalidad ni riesgo futuro); grupo `notckd` compuesto exclusivamente por controles sin hipertensión, diabetes ni anemia (lo que amplifica las brechas entre grupos); datos faltantes concentrados en pacientes `ckd` (no MCAR); y posible confusión por edad sobre presión arterial y glucosa que deberá controlarse de forma multivariada.
