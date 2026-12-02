@@ -13,7 +13,7 @@
 
 ## Descripción y Contexto
 
-Este proyecto contiene el código reproducible y el informe técnico de la Evaluación Formativa 1. El estudio analiza **400 pacientes** de un hospital en la India con **24 mediciones clínicas** (exámenes de sangre, análisis de orina y antecedentes médicos) junto con su diagnóstico final (`ckd` o `notckd`).
+Este proyecto contiene el código reproducible y los informes técnicos de la Evaluación Formativa 1 y de la Evaluación Sumativa 1 (20 %). El estudio analiza **400 pacientes** de un hospital en la India con **24 mediciones clínicas** (exámenes de sangre, análisis de orina y antecedentes médicos) junto con su diagnóstico final (`ckd` o `notckd`).
 
 ### Problema de decisión
 
@@ -45,7 +45,13 @@ Dado que la enfermedad renal crónica (ERC) suele progresar de forma asintomáti
 │   ├── Formativa1_CKD_Informe.pdf       # Informe compilado (entregable en Canvas)
 │   ├── logo_unab.png                    # Logo de la portada (archivo fijo, no se regenera)
 │   └── figuras/                         # Figuras del informe, exportadas a partir de los gráficos del notebook
-├── Formativa1_CKD_Codigo.ipynb          # Cuaderno principal con el flujo completo del análisis
+├── informe_sumativa1/
+│   ├── Sumativa1_CKD_Informe.tex        # Informe de la Sumativa 1 (plantilla oficial, cuerpo ≤ 8 páginas)
+│   ├── Sumativa1_CKD_Informe.pdf        # Informe compilado (entregable en Canvas)
+│   ├── logo_unab.png                    # Logo de la portada (archivo fijo, no se regenera)
+│   └── figuras/                         # Figuras generadas automáticamente por Sumativa1_CKD_Codigo.ipynb
+├── Formativa1_CKD_Codigo.ipynb          # Cuaderno de la Formativa 1 con el flujo completo del análisis
+├── Sumativa1_CKD_Codigo.ipynb           # Cuaderno de la Sumativa 1 (amplía el de la F1 y guarda las figuras del informe)
 ├── requirements.txt                     # Dependencias con versión fija
 └── README.md
 ```
@@ -71,11 +77,11 @@ Las versiones exactas están en `requirements.txt`.
    pip install -r requirements.txt
    ```
 
-3. Abre `Formativa1_CKD_Codigo.ipynb`, selecciona el kernel de `.venv` y ejecuta las celdas en orden. El cuaderno regenera `data/processed/ckd_limpio.csv`, las tablas estadísticas y las figuras.
+3. Abre `Formativa1_CKD_Codigo.ipynb` o `Sumativa1_CKD_Codigo.ipynb`, selecciona el kernel de `.venv` y ejecuta las celdas en orden. El cuaderno regenera `data/processed/ckd_limpio.csv`, las tablas estadísticas y las figuras. El de la Sumativa 1 además guarda las figuras del informe en `informe_sumativa1/figuras/`.
 
 ### Compilar el informe LaTeX
 
-El informe usa la plantilla oficial del curso y se compila con `pdflatex`. La carpeta `informe/` es autocontenida: el `.tex`, `logo_unab.png` y `figuras/` deben quedar juntos.
+Los informes usan las plantillas oficiales del curso y se compilan con `pdflatex`. Las carpetas `informe/` (Formativa 1) e `informe_sumativa1/` (Sumativa 1) son autocontenidas: el `.tex`, `logo_unab.png` y `figuras/` deben quedar juntos. Los pasos siguientes son iguales para ambos (cambiando la carpeta y el nombre del `.tex`).
 
 * **VS Code:** con la extensión *LaTeX Workshop* y una distribución de LaTeX instalada (MiKTeX o TeX Live), abre `informe/Formativa1_CKD_Informe.tex` y guarda (`Ctrl+S`) para compilar; `Ctrl+Alt+V` muestra el PDF.
 * **Terminal:**
@@ -120,7 +126,7 @@ Además, el análisis separa las secuelas del daño renal (anemia, creatinina y 
 
 ### 2. Contrastes de Hipótesis y Correlaciones
 
-* **Edad y tramos etarios:** Los pacientes con ERC son en promedio **8.03 años mayores** ($t$ de Welch $= 4.721$, $p = 3.44 \times 10^{-6}$, $d = 0.49$). Al estratificar por edad ($\chi^2 = 33.68$, $V = 0.29$), la proporción de ERC sube de **41%** en menores de 40 años a **78%** en pacientes de 60 años o más.
+* **Edad y tramos etarios:** Los pacientes con ERC son en promedio **8.03 años mayores** ($t$ de Welch $= 4.721$, $p = 3.44 \times 10^{-6}$, $d = 0.49$). Al estratificar por edad ($\chi^2 = 33.68$, $V = 0.29$), la proporción de ERC sube de **41%** en menores de 40 años a **78%** en pacientes de 60 años o más. Como esos porcentajes dependen del reparto 250/150 fijado en el diseño, la Sumativa 1 agrega la **razón de odds**, que no depende de él: las chances de ERC son **3.35 veces mayores desde los 60 años** (IC 95% de Woolf: `[2.11, 5.31]`), lo que respalda ese umbral para priorizar el tamizaje.
 * **Factores modificables ($U$ de Mann-Whitney):** Quienes padecen ERC registran medianas significativamente mayores de **glucosa en sangre** (`143.5` vs. `107.5 mg/dl`; $U = 22813.0$, $p = 2.35 \times 10^{-15}$, $r_{\text{biserial}} = 0.49$) y **presión arterial** (`80.0` vs. `70.0 mm/Hg`; $U = 23643.5$, $p = 1.57 \times 10^{-8}$, $r_{\text{biserial}} = 0.33$).
 * **Relación con la función renal (Spearman $\rho$):** Edad, presión arterial y glucosa presentan correlaciones positivas significativas ($p < 0.001$) pero de intensidad débil a moderada con creatinina ($\rho$ entre `0.301` y `0.359`) y urea ($\rho$ entre `0.184` y `0.309`), acompañando al deterioro renal sin explicarlo de forma aislada.
 
