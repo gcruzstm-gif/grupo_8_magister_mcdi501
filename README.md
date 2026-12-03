@@ -40,12 +40,18 @@ Dado que la enfermedad renal crónica (ERC) suele progresar de forma asintomáti
 │   ├── descriptiva.py                   # Tablas de resumen, asimetría, frecuencias y gráficos
 │   ├── inferencia.py                    # Estimación de IC 95% (t de Student, estadísticos de orden y Wald/Wilson)
 │   └── pruebas.py                       # Contrastes bilaterales (Welch, Chi-cuadrado, Mann-Whitney, Spearman)
-├── informe/
+├── informe_formativa1/
 │   ├── Formativa1_CKD_Informe.tex       # Informe técnico en LaTeX (plantilla oficial del curso)
 │   ├── Formativa1_CKD_Informe.pdf       # Informe compilado (entregable en Canvas)
 │   ├── logo_unab.png                    # Logo de la portada (archivo fijo, no se regenera)
 │   └── figuras/                         # Figuras del informe, exportadas a partir de los gráficos del notebook
+├── informe_sumativa1/
+│   ├── Sumativa1_CKD_Informe.tex       # Informe técnico en LaTeX (plantilla oficial del curso)
+│   ├── Sumativa1_CKD_Informe.pdf       # Informe compilado (entregable en Canvas)
+│   ├── logo_unab.png                    # Logo de la portada (archivo fijo, no se regenera)
+│   └── figuras/                         # Figuras del informe, exportadas a partir de los gráficos del notebook
 ├── Formativa1_CKD_Codigo.ipynb          # Cuaderno principal con el flujo completo del análisis
+├── Sumativa1_CKD_Codigo.ipynb           # Cuaderno principal con el flujo completo del análisis
 ├── requirements.txt                     # Dependencias con versión fija
 └── README.md
 ```
