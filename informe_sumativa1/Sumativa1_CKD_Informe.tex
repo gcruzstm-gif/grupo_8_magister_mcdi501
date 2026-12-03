@@ -60,7 +60,7 @@
   fonttitle=\bfseries,coltitle=white,title={#1},boxrule=0.6pt,arc=1pt,
   left=8pt,right=8pt,top=6pt,bottom=6pt,breakable}
 
-% ===================== Datos del grupo (COMPLETAR) ==================
+% ===================== Datos del grupo ==================
 \newcommand{\proyTitulo}{\begin{tabular}[t]{@{}l@{}}Factores de riesgo para la detección temprana\\de la Enfermedad Renal Crónica (ERC)\end{tabular}}
 \newcommand{\proyIntegrantes}{\begin{tabular}[t]{@{}l@{}}Cristopher Contreras Arlegui\\Gabriel Cruz San Martín\\Giuliano Garcés Vega\\Ana Hermosilla Paz\end{tabular}}
 \newcommand{\proyDataset}{Chronic Kidney Disease (UCI Machine Learning Repository, id 336)}
@@ -104,14 +104,6 @@ Repositorio GitHub:  & \proyRepo \\
 
 \clearpage
 \pagenumbering{arabic}
-\begin{infobox}
-\textbf{Fase del proyecto:} Fase 2: Búsqueda y recopilación de información\\
-\textbf{Modalidad:} Grupal (3--4 integrantes)\qquad\textbf{Ponderación:} 20\,\% de la nota final\\
-\textbf{Entregables:} Informe PDF (máx.\ 8 págs., sin anexos) \ \textperiodcentered\ Notebook \texttt{.ipynb}\ \textperiodcentered\ Repositorio GitHub\\
-\textbf{Resultado de aprendizaje (RA1):} aplicar probabilidad e inferencia estadística en problemas de decisión bajo incertidumbre.\\
-\textbf{Indicadores:} ID1.2, ID1.3, ID1.4.\\
-\textbf{Recuerden:} los resultados de esta sumativa serán la entrada de S2 y S3.
-\end{infobox}
 
 \vspace{0.5em}
 \tableofcontents
@@ -119,7 +111,6 @@ Repositorio GitHub:  & \proyRepo \\
 
 % =====================================================================
 \section{Preparación y carga de datos}
-\guia{(15 pts) Carga del dataset seleccionado en Python; verificación de estructura y tipos de variables; identificación y documentación de faltantes, duplicados e inconsistencias; limpieza básica y reporte inicial de calidad de los datos.}
 
 \textbf{Contexto.} La enfermedad renal crónica (ERC) suele avanzar sin síntomas, por lo que detectarla a tiempo depende de decidir a quién solicitar exámenes renales. El proyecto busca \emph{identificar factores de riesgo que permitan priorizar el tamizaje}, un problema de decisión bajo incertidumbre. Se usa el conjunto \textit{Chronic Kidney Disease} (Rubini et al., 2015): 400 pacientes de un hospital de la India, con 24 mediciones clínicas y el diagnóstico (\texttt{ckd} o \texttt{notckd}). Los datos son transversales, por lo que muestran asociaciones y no permiten predecir quién desarrollará la enfermedad.
 
@@ -144,7 +135,6 @@ Los datos limpios se guardan en \path{data/processed/ckd_limpio.csv}, que será 
 % =====================================================================
 \clearpage
 \section{Análisis exploratorio de datos}
-\guia{(15 pts) Estadística descriptiva de variables numéricas y categóricas con visualizaciones adecuadas; análisis bivariado (correlaciones y relaciones relevantes) con interpretación de cada hallazgo en el contexto del problema.}
 
 \textbf{Variables numéricas.} La Tabla~\ref{tab:desc} resume tendencia central, dispersión y forma. Se adoptó un criterio explícito: si $|\text{asimetría}| > 1$ se reportan mediana y RIC; si no, media y DE. La curtosis en exceso (0 en una distribución normal) lo respalda: la creatinina (37,1), la urea (9,4) y la presión arterial (8,7) tienen colas muy pesadas, y en ellas la media queda dominada por pocos pacientes (la media de creatinina, 2,88~mg/dl, más que duplica su mediana de 1,30). La creatinina es la variable más heterogénea (CV de 151\%) y el sodio la más estable (5\%). Por la regla de $1{,}5\cdot\text{RIC}$, los atípicos se concentran en creatinina (13,1\%), urea (10,0\%), glucosa (9,6\%) y presión (9,3\%); no son errores, sino pacientes con la función renal comprometida.
 
@@ -225,7 +215,6 @@ En las categóricas el patrón es más marcado (Figura~\ref{fig:cat}): en \textb
 
 % =====================================================================
 \section{Estimación de parámetros}
-\guia{(15 pts) Para al menos 3 variables numéricas relevantes: estimación puntual e intervalos de confianza al 95\,\%; interpretación de los intervalos, justificación de los métodos utilizados y discusión de limitaciones.}
 
 Se estimaron cinco variables numéricas: los tres factores de riesgo (edad, glucosa y presión arterial) y los dos marcadores de función renal (creatinina y urea), además de proporciones. El método se eligió según la forma de cada variable:
 \begin{itemize}[leftmargin=1.2em,itemsep=0.1em,topsep=0.2em]
@@ -273,7 +262,6 @@ Urea (mg/dl) & Mediana & 42,0 & [39,0; 46,0] & 53,0 & [48,0; 60,0] & 33,0 & [29,
 
 % =====================================================================
 \section{Pruebas de hipótesis}
-\guia{(15 pts) Al menos 2 pruebas pertinentes al problema: formulación de $H_0$ y $H_1$, nivel de significancia justificado, verificación de supuestos, ejecución, interpretación de resultados e implicancias prácticas.}
 
 Las pruebas se centran en los factores de riesgo, que son los útiles para el tamizaje. Todas son bilaterales con $\alpha = 0{,}05$, el estándar en investigación clínica: equilibra el riesgo de declarar una asociación inexistente (error tipo I) con la capacidad de detectar diferencias reales en una muestra de este tamaño. Junto al valor $p$ se informa un tamaño del efecto (Cohen, 1988), porque un $p$ pequeño no indica que la diferencia sea grande. La Tabla~\ref{tab:pruebas} resume los resultados.
 
@@ -317,7 +305,6 @@ Glucosa -- creatinina / urea & Spearman & 351 / 351 & -- & $< 0{,}001$ & $\rho =
 
 % =====================================================================
 \section{Informe de avance del proyecto}
-\guia{Introducción al problema, descripción de métodos aplicados, resumen de resultados, interpretaciones preliminares y próximos pasos del proyecto.}
 
 \textbf{Problema y métodos.} El objetivo es priorizar a quién solicitar exámenes renales para detectar la ERC a tiempo. Se aplicaron limpieza documentada y análisis por casos disponibles; estadística descriptiva con medidas robustas según la asimetría; intervalos $t$, por estadísticos de orden y de Wald/Wilson; y cuatro pruebas ($t$ de Welch, $\chi^2$, Mann-Whitney y Spearman) con tamaños del efecto y control de Bonferroni.
 
@@ -327,14 +314,12 @@ Glucosa -- creatinina / urea & Spearman & 351 / 351 & -- & $< 0{,}001$ & $\rho =
 
 % =====================================================================
 \section{Notebook y repositorio GitHub}
-\guia{(6 pts, junto al informe) Notebook reproducible, documentado y coherente con el informe; repositorio GitHub enlazado en el informe.}
 
 Todo el análisis está en el cuaderno \path{Sumativa1_CKD_Codigo.ipynb} del repositorio \url{https://github.com/gcruzstm-gif/grupo_8_magister_mcdi501}, que sigue el orden de este informe, documenta cada decisión junto a su justificación y genera todas sus cifras. Al ejecutarlo, guarda automáticamente las figuras en \path{informe_sumativa1/figuras/}, lo que asegura la coherencia entre cuaderno e informe. Es reproducible con semilla 42 y las versiones de \path{requirements.txt} (Python 3.13, \texttt{pandas}, \texttt{numpy}, \texttt{scipy} y \texttt{matplotlib}; Hunter, 2007). Las funciones están separadas en \path{src/descriptiva.py}, \path{src/inferencia.py} y \path{src/pruebas.py}.
 
 % =====================================================================
 \clearpage
 \section{Bibliografía (APA 7)}
-\guia{Referencias en formato APA 7.\textsuperscript{a} edición, citadas explícitamente en el texto.}
 
 \begin{list}{}{\setlength{\leftmargin}{1.5em}\setlength{\itemindent}{-1.5em}\setlength{\itemsep}{0.35em}\setlength{\parsep}{0pt}}
 \item Cohen, J. (1988). \textit{Statistical power analysis for the behavioral sciences} (2.\textsuperscript{a} ed.). Lawrence Erlbaum Associates.
