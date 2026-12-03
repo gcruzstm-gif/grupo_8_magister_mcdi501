@@ -71,19 +71,22 @@ Las versiones exactas están en `requirements.txt`.
    pip install -r requirements.txt
    ```
 
-3. Abre `Formativa1_CKD_Codigo.ipynb`, selecciona el kernel de `.venv` y ejecuta las celdas en orden. El cuaderno regenera `data/processed/ckd_limpio.csv`, las tablas estadísticas y las figuras.
+3. Abre `Formativa1_CKD_Codigo.ipynb` y `Sumativa1_CKD_Codigo.ipynb`, selecciona el kernel de `.venv` y ejecuta las celdas en orden. El cuaderno regenera `data/processed/ckd_limpio.csv`, las tablas estadísticas y las figuras.
 
 ### Compilar el informe LaTeX
 
 El informe usa la plantilla oficial del curso y se compila con `pdflatex`. La carpeta `informe/` es autocontenida: el `.tex`, `logo_unab.png` y `figuras/` deben quedar juntos.
 
-* **VS Code:** con la extensión *LaTeX Workshop* y una distribución de LaTeX instalada (MiKTeX o TeX Live), abre `informe/Formativa1_CKD_Informe.tex` y guarda (`Ctrl+S`) para compilar; `Ctrl+Alt+V` muestra el PDF.
+* **VS Code:** con la extensión *LaTeX Workshop* y una distribución de LaTeX instalada (MiKTeX o TeX Live), abre `informe/Formativa1_CKD_Informe.tex` y `informe/Sumativa1_CKD_Informe.tex` guarda (`Ctrl+S`) para compilar; `Ctrl+Alt+V` muestra el PDF.
+
 * **Terminal:**
 
   ```powershell
   cd informe
   pdflatex Formativa1_CKD_Informe.tex
   pdflatex Formativa1_CKD_Informe.tex   # segunda pasada para el índice
+  pdflatex Sumativa1_CKD_Informe.tex   
+  pdflatex Sumativa1_CKD_Informe.tex   # segunda pasada para el índice
   ```
 
 * **Overleaf:** *New Project → Upload Project* y sube la carpeta `informe/` comprimida en `.zip`.
