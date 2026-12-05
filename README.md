@@ -13,7 +13,7 @@
 
 ## Descripción y Contexto
 
-Este proyecto contiene el código reproducible y los informes técnicos de la Evaluación Formativa 1 y de la Evaluación Sumativa 1. El estudio analiza **400 pacientes** de un hospital en la India con **24 mediciones clínicas** (exámenes de sangre, análisis de orina y antecedentes médicos) junto con su diagnóstico final (`ckd` o `notckd`).
+Este proyecto contiene el código reproducible y los informes técnicos de la Evaluación Formativa 1, la Evaluación Sumativa 1 y la Evaluación Sumativa 2 (validación, simulación y remuestreo). El estudio analiza **400 pacientes** de un hospital en la India con **24 mediciones clínicas** (exámenes de sangre, análisis de orina y antecedentes médicos) junto con su diagnóstico final (`ckd` o `notckd`).
 
 ### Problema de decisión
 
@@ -34,12 +34,14 @@ Dado que la enfermedad renal crónica (ERC) suele progresar de forma asintomáti
 │   ├── raw/
 │   │   └── chronic_kidney_disease.csv   # Dataset original de UCI (inmutable)
 │   ├── processed/
-│   │   └── ckd_limpio.csv               # Dataset limpio generado por el notebook
+│   │   ├── ckd_limpio.csv               # Dataset limpio generado por el notebook (entrada de S2 y S3)
+│   │   └── resultados_validados_S2.csv  # Resultados de S1 validados en S2 (entrada de S3)
 │   └── diccionario_variables.csv        # Mapeo de nombres, unidades y tipos de variable
 ├── src/
 │   ├── descriptiva.py                   # Tablas de resumen, asimetría, frecuencias y gráficos
 │   ├── inferencia.py                    # Estimación de IC 95% (t de Student, estadísticos de orden y Wald/Wilson)
-│   └── pruebas.py                       # Contrastes bilaterales (Welch, Chi-cuadrado, Mann-Whitney, Spearman)
+│   ├── pruebas.py                       # Contrastes bilaterales (Welch, Chi-cuadrado, Mann-Whitney, Spearman)
+│   └── remuestreo.py                    # Bootstrap (percentil y BCa), permutación y jackknife (Sumativa 2)
 ├── informe_formativa1/
 │   ├── Formativa1_CKD_Informe.tex       # Informe técnico en LaTeX (plantilla oficial del curso)
 │   ├── Formativa1_CKD_Informe.pdf       # Informe compilado (entregable en Canvas)
@@ -50,8 +52,14 @@ Dado que la enfermedad renal crónica (ERC) suele progresar de forma asintomáti
 │   ├── Sumativa1_CKD_Informe.pdf        # Informe compilado (entregable en Canvas)
 │   ├── logo_unab.png                    # Logo de la portada (archivo fijo, no se regenera)
 │   └── figuras/                         # Figuras del informe, guardadas automáticamente por Sumativa1_CKD_Codigo.ipynb
+├── informe_sumativa2/
+│   ├── Sumativa2_CKD_Informe.tex        # Informe de la Sumativa 2 (plantilla oficial, 7 páginas sin portada ni índice)
+│   ├── Sumativa2_CKD_Informe.pdf        # Informe compilado (entregable en Canvas)
+│   ├── logo_unab.png                    # Logo de la portada (archivo fijo, no se regenera)
+│   └── figuras/                         # Figuras del informe, guardadas automáticamente por Sumativa2_CKD_Codigo.ipynb
 ├── Formativa1_CKD_Codigo.ipynb          # Cuaderno de la Formativa 1 con el flujo completo del análisis
 ├── Sumativa1_CKD_Codigo.ipynb           # Cuaderno de la Sumativa 1 (amplía el de la Formativa 1 y guarda las figuras del informe)
+├── Sumativa2_CKD_Codigo.ipynb           # Cuaderno de la Sumativa 2: bootstrap, permutación, Monte Carlo y robustez sobre S1
 ├── requirements.txt                     # Dependencias con versión fija
 └── README.md
 ```
@@ -78,12 +86,13 @@ Las versiones exactas están en `requirements.txt`.
    ```
 
 3. Abre `Formativa1_CKD_Codigo.ipynb` y `Sumativa1_CKD_Codigo.ipynb`, selecciona el kernel de `.venv` y ejecuta las celdas en orden. Cada cuaderno regenera `data/processed/ckd_limpio.csv`, las tablas estadísticas y las figuras. El de la Sumativa 1 además guarda las figuras del informe en `informe_sumativa1/figuras/`, que se deben generar antes de compilar ese informe.
+4. Ejecuta después `Sumativa2_CKD_Codigo.ipynb`: parte de `data/processed/ckd_limpio.csv` (salida de S1), usa 10.000 réplicas en cada método (tarda uno o dos minutos), guarda las figuras en `informe_sumativa2/figuras/` y el archivo `data/processed/resultados_validados_S2.csv`.
 
 ### Compilar el informe LaTeX
 
-Los informes usan la plantilla oficial del curso y se compilan con `pdflatex`. Las carpetas `informe_formativa1/` e `informe_sumativa1/` son autocontenidas: en cada una, el `.tex`, `logo_unab.png` y `figuras/` deben quedar juntos.
+Los informes usan la plantilla oficial del curso y se compilan con `pdflatex`. Las carpetas `informe_formativa1/`, `informe_sumativa1/` e `informe_sumativa2/` son autocontenidas: en cada una, el `.tex`, `logo_unab.png` y `figuras/` deben quedar juntos.
 
-* **VS Code:** con la extensión *LaTeX Workshop* y una distribución de LaTeX instalada (MiKTeX o TeX Live), abre `informe_formativa1/Formativa1_CKD_Informe.tex` o `informe_sumativa1/Sumativa1_CKD_Informe.tex` y guarda (`Ctrl+S`) para compilar; `Ctrl+Alt+V` muestra el PDF.
+* **VS Code:** con la extensión *LaTeX Workshop* y una distribución de LaTeX instalada (MiKTeX o TeX Live), abre el `.tex` de la carpeta del informe (por ejemplo, `informe_sumativa2/Sumativa2_CKD_Informe.tex`) y guarda (`Ctrl+S`) para compilar; `Ctrl+Alt+V` muestra el PDF.
 
 * **Terminal:**
 
@@ -94,9 +103,12 @@ Los informes usan la plantilla oficial del curso y se compilan con `pdflatex`. L
   cd ..\informe_sumativa1
   pdflatex Sumativa1_CKD_Informe.tex
   pdflatex Sumativa1_CKD_Informe.tex    # segunda pasada para el índice
+  cd ..\informe_sumativa2
+  pdflatex Sumativa2_CKD_Informe.tex
+  pdflatex Sumativa2_CKD_Informe.tex    # segunda pasada para el índice
   ```
 
-* **Overleaf:** *New Project → Upload Project* y sube la carpeta del informe (`informe_formativa1/` o `informe_sumativa1/`) comprimida en `.zip`.
+* **Overleaf:** *New Project → Upload Project* y sube la carpeta del informe (`informe_formativa1/`, `informe_sumativa1/` o `informe_sumativa2/`) comprimida en `.zip`.
 
 Los archivos temporales de LaTeX (`.aux`, `.log`, `.toc`, etc.) están excluidos en `.gitignore`; solo se versionan el `.tex`, el `.pdf`, el logo y las figuras.
 
@@ -138,3 +150,17 @@ Además, el análisis separa las secuelas del daño renal (anemia, creatinina y 
 
 * **Recomendación para modelamiento:** Edad ($\ge 60$ años), glucosa en sangre y presión arterial —junto con antecedentes de hipertensión y diabetes— son variables que se obtienen en una consulta de rutina, y dos de ellas (glucosa y presión arterial) son modificables; por eso son idóneas para priorizar tamizaje e integrar el modelo predictivo de las siguientes etapas.
 * **Limitaciones del alcance:** Estudio transversal de un solo centro hospitalario (establece asociación, no causalidad ni riesgo futuro); grupo `notckd` compuesto exclusivamente por controles sin hipertensión, diabetes ni anemia (lo que amplifica las brechas entre grupos); datos faltantes concentrados en pacientes `ckd` (no MCAR); y posible confusión por edad sobre presión arterial y glucosa que deberá controlarse de forma multivariada.
+
+## Sumativa 2: Validación, Simulación y Remuestreo
+
+La Sumativa 2 valida los resultados de la Sumativa 1 con métodos computacionales (10.000 réplicas en cada uno, semilla 42):
+
+* **Bootstrap (percentil y BCa):** los IC de S1 para la edad media, la glucosa mediana y la **razón de odds de 3.35** coinciden con ambos métodos (OR: BCa `[2.11, 5.31]`, igual al IC de Woolf de S1). En las medianas de creatinina y presión (datos discretos) el bootstrap degenera y el IC por estadísticos de orden de S1 es el más confiable; el BCa solo corrige de verdad en la media de creatinina, continua y asimétrica.
+* **Permutación:** las cuatro pruebas de S1 (Welch, $\chi^2$ y dos Mann-Whitney) se confirman: ninguna de las 10.000 permutaciones alcanza el estadístico observado ($p = 0.0001$).
+* **Correlaciones:** edad–creatinina y glucosa–creatinina son estables; presión–urea deja de ser significativa sin atípicos ($p = 0.13$).
+* **Monte Carlo:** la razón de odds de la regla de 60 años es estable (≈ 3.3) en todos los escenarios, pero el porcentaje con ERC entre los mayores de 60 cae del 78% de S1 a cerca de 20% cuando la ERC es el 10% de la muestra. La regla sirve para priorizar, pero el 78% no debe extrapolarse.
+* **Robustez:** las conclusiones se mantienen sin atípicos, con solo casos completos y bajo $H_0$ simulada (error tipo I ≈ 5%). La media de creatinina es sensible a un valor de 48.1 mg/dl.
+
+* **Insumos para la Sumativa 3:** los faltantes se concentran en los enfermos (solo 42 de 250 están completos, frente a 115 de 150 controles), por lo que se propone imputación múltiple por ecuaciones encadenadas (MICE) que incluya el diagnóstico. Hemoglobina, hematocrito y eritrocitos tienen VIF de 5.04, 4.96 y 3.05: se recomienda usar solo la hemoglobina, con lo que todos los VIF bajan a 1.24 o menos.
+
+El reporte de resultados validados y las recomendaciones para la Sumativa 3 están en `data/processed/resultados_validados_S2.csv` y en la sección 6 del informe.
