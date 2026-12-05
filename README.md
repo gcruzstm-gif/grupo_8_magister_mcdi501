@@ -13,7 +13,7 @@
 
 ## Descripción y Contexto
 
-Este proyecto contiene el código reproducible y los informes técnicos de la Evaluación Formativa 1 y de la Evaluación Sumativa 1 (20 %). El estudio analiza **400 pacientes** de un hospital en la India con **24 mediciones clínicas** (exámenes de sangre, análisis de orina y antecedentes médicos) junto con su diagnóstico final (`ckd` o `notckd`).
+Este proyecto contiene el código reproducible y los informes técnicos de la Evaluación Formativa 1 y de la Evaluación Sumativa 1. El estudio analiza **400 pacientes** de un hospital en la India con **24 mediciones clínicas** (exámenes de sangre, análisis de orina y antecedentes médicos) junto con su diagnóstico final (`ckd` o `notckd`).
 
 ### Problema de decisión
 
@@ -40,18 +40,18 @@ Dado que la enfermedad renal crónica (ERC) suele progresar de forma asintomáti
 │   ├── descriptiva.py                   # Tablas de resumen, asimetría, frecuencias y gráficos
 │   ├── inferencia.py                    # Estimación de IC 95% (t de Student, estadísticos de orden y Wald/Wilson)
 │   └── pruebas.py                       # Contrastes bilaterales (Welch, Chi-cuadrado, Mann-Whitney, Spearman)
-├── informe/
+├── informe_formativa1/
 │   ├── Formativa1_CKD_Informe.tex       # Informe técnico en LaTeX (plantilla oficial del curso)
 │   ├── Formativa1_CKD_Informe.pdf       # Informe compilado (entregable en Canvas)
 │   ├── logo_unab.png                    # Logo de la portada (archivo fijo, no se regenera)
 │   └── figuras/                         # Figuras del informe, exportadas a partir de los gráficos del notebook
 ├── informe_sumativa1/
-│   ├── Sumativa1_CKD_Informe.tex        # Informe de la Sumativa 1 (plantilla oficial, cuerpo ≤ 8 páginas)
+│   ├── Sumativa1_CKD_Informe.tex        # Informe técnico en LaTeX (plantilla oficial del curso)
 │   ├── Sumativa1_CKD_Informe.pdf        # Informe compilado (entregable en Canvas)
 │   ├── logo_unab.png                    # Logo de la portada (archivo fijo, no se regenera)
-│   └── figuras/                         # Figuras generadas automáticamente por Sumativa1_CKD_Codigo.ipynb
+│   └── figuras/                         # Figuras del informe, guardadas automáticamente por Sumativa1_CKD_Codigo.ipynb
 ├── Formativa1_CKD_Codigo.ipynb          # Cuaderno de la Formativa 1 con el flujo completo del análisis
-├── Sumativa1_CKD_Codigo.ipynb           # Cuaderno de la Sumativa 1 (amplía el de la F1 y guarda las figuras del informe)
+├── Sumativa1_CKD_Codigo.ipynb           # Cuaderno de la Sumativa 1 (amplía el de la Formativa 1 y guarda las figuras del informe)
 ├── requirements.txt                     # Dependencias con versión fija
 └── README.md
 ```
@@ -62,7 +62,7 @@ Dado que la enfermedad renal crónica (ERC) suele progresar de forma asintomáti
 
 * Python 3.11 o superior (el proyecto se desarrolla con Python 3.13)
 * `numpy`, `pandas`, `scipy`, `matplotlib` y `jinja2`
-* `ipykernel` / `jupyterlab` para ejecutar el cuaderno
+* `ipykernel` / `jupyterlab` para ejecutar los cuadernos
 
 Las versiones exactas están en `requirements.txt`.
 
@@ -77,22 +77,26 @@ Las versiones exactas están en `requirements.txt`.
    pip install -r requirements.txt
    ```
 
-3. Abre `Formativa1_CKD_Codigo.ipynb` o `Sumativa1_CKD_Codigo.ipynb`, selecciona el kernel de `.venv` y ejecuta las celdas en orden. El cuaderno regenera `data/processed/ckd_limpio.csv`, las tablas estadísticas y las figuras. El de la Sumativa 1 además guarda las figuras del informe en `informe_sumativa1/figuras/`.
+3. Abre `Formativa1_CKD_Codigo.ipynb` y `Sumativa1_CKD_Codigo.ipynb`, selecciona el kernel de `.venv` y ejecuta las celdas en orden. Cada cuaderno regenera `data/processed/ckd_limpio.csv`, las tablas estadísticas y las figuras. El de la Sumativa 1 además guarda las figuras del informe en `informe_sumativa1/figuras/`, que se deben generar antes de compilar ese informe.
 
 ### Compilar el informe LaTeX
 
-Los informes usan las plantillas oficiales del curso y se compilan con `pdflatex`. Las carpetas `informe/` (Formativa 1) e `informe_sumativa1/` (Sumativa 1) son autocontenidas: el `.tex`, `logo_unab.png` y `figuras/` deben quedar juntos. Los pasos siguientes son iguales para ambos (cambiando la carpeta y el nombre del `.tex`).
+Los informes usan la plantilla oficial del curso y se compilan con `pdflatex`. Las carpetas `informe_formativa1/` e `informe_sumativa1/` son autocontenidas: en cada una, el `.tex`, `logo_unab.png` y `figuras/` deben quedar juntos.
 
-* **VS Code:** con la extensión *LaTeX Workshop* y una distribución de LaTeX instalada (MiKTeX o TeX Live), abre `informe/Formativa1_CKD_Informe.tex` y guarda (`Ctrl+S`) para compilar; `Ctrl+Alt+V` muestra el PDF.
+* **VS Code:** con la extensión *LaTeX Workshop* y una distribución de LaTeX instalada (MiKTeX o TeX Live), abre `informe_formativa1/Formativa1_CKD_Informe.tex` o `informe_sumativa1/Sumativa1_CKD_Informe.tex` y guarda (`Ctrl+S`) para compilar; `Ctrl+Alt+V` muestra el PDF.
+
 * **Terminal:**
 
   ```powershell
-  cd informe
+  cd informe_formativa1
   pdflatex Formativa1_CKD_Informe.tex
   pdflatex Formativa1_CKD_Informe.tex   # segunda pasada para el índice
+  cd ..\informe_sumativa1
+  pdflatex Sumativa1_CKD_Informe.tex
+  pdflatex Sumativa1_CKD_Informe.tex    # segunda pasada para el índice
   ```
 
-* **Overleaf:** *New Project → Upload Project* y sube la carpeta `informe/` comprimida en `.zip`.
+* **Overleaf:** *New Project → Upload Project* y sube la carpeta del informe (`informe_formativa1/` o `informe_sumativa1/`) comprimida en `.zip`.
 
 Los archivos temporales de LaTeX (`.aux`, `.log`, `.toc`, etc.) están excluidos en `.gitignore`; solo se versionan el `.tex`, el `.pdf`, el logo y las figuras.
 
@@ -126,11 +130,11 @@ Además, el análisis separa las secuelas del daño renal (anemia, creatinina y 
 
 ### 2. Contrastes de Hipótesis y Correlaciones
 
-* **Edad y tramos etarios:** Los pacientes con ERC son en promedio **8.03 años mayores** ($t$ de Welch $= 4.721$, $p = 3.44 \times 10^{-6}$, $d = 0.49$). Al estratificar por edad ($\chi^2 = 33.68$, $V = 0.29$), la proporción de ERC sube de **41%** en menores de 40 años a **78%** en pacientes de 60 años o más. Como esos porcentajes dependen del reparto 250/150 fijado en el diseño, la Sumativa 1 agrega la **razón de odds**, que no depende de él: las chances de ERC son **3.35 veces mayores desde los 60 años** (IC 95% de Woolf: `[2.11, 5.31]`), lo que respalda ese umbral para priorizar el tamizaje.
+* **Edad y tramos etarios:** Los pacientes con ERC son en promedio **8.03 años mayores** ($t$ de Welch $= 4.721$, $p = 3.44 \times 10^{-6}$, $d = 0.49$). Al estratificar por edad ($\chi^2 = 33.68$, $V = 0.29$), la proporción de ERC sube de **41%** en menores de 40 años a **78%** en pacientes de 60 años o más. Como esos porcentajes dependen del reparto 250/150 fijado en el diseño, la Sumativa 1 agrega la **razón de odds**, que no depende de él: las chances de ERC son **3.35 veces mayores desde los 60 años** (IC 95% de Woolf: `[2.11, 5.31]`).
 * **Factores modificables ($U$ de Mann-Whitney):** Quienes padecen ERC registran medianas significativamente mayores de **glucosa en sangre** (`143.5` vs. `107.5 mg/dl`; $U = 22813.0$, $p = 2.35 \times 10^{-15}$, $r_{\text{biserial}} = 0.49$) y **presión arterial** (`80.0` vs. `70.0 mm/Hg`; $U = 23643.5$, $p = 1.57 \times 10^{-8}$, $r_{\text{biserial}} = 0.33$).
 * **Relación con la función renal (Spearman $\rho$):** Edad, presión arterial y glucosa presentan correlaciones positivas significativas ($p < 0.001$) pero de intensidad débil a moderada con creatinina ($\rho$ entre `0.301` y `0.359`) y urea ($\rho$ entre `0.184` y `0.309`), acompañando al deterioro renal sin explicarlo de forma aislada.
 
 ### 3. Implicaciones y Limitaciones
 
-* **Recomendación para modelamiento:** Edad ($\ge 60$ años), glucosa en sangre y presión arterial —junto con antecedentes de hipertensión y diabetes— son variables de rutina y modificables idóneas para priorizar tamizaje e integrar el modelo predictivo de las siguientes etapas.
+* **Recomendación para modelamiento:** Edad ($\ge 60$ años), glucosa en sangre y presión arterial —junto con antecedentes de hipertensión y diabetes— son variables que se obtienen en una consulta de rutina, y dos de ellas (glucosa y presión arterial) son modificables; por eso son idóneas para priorizar tamizaje e integrar el modelo predictivo de las siguientes etapas.
 * **Limitaciones del alcance:** Estudio transversal de un solo centro hospitalario (establece asociación, no causalidad ni riesgo futuro); grupo `notckd` compuesto exclusivamente por controles sin hipertensión, diabetes ni anemia (lo que amplifica las brechas entre grupos); datos faltantes concentrados en pacientes `ckd` (no MCAR); y posible confusión por edad sobre presión arterial y glucosa que deberá controlarse de forma multivariada.
