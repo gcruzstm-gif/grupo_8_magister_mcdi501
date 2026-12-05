@@ -1,0 +1,19 @@
+﻿Tipo,Resultado S1,Valor S1,IC 95% S1,IC 95% S2 (BCa),Evidencia S2,Veredicto
+Parámetro,Edad media (años),51.483,[49.78; 53.19],[49.76; 53.14],"percentil [49.77; 53.16]; z0=0.00, a=-0.006",Robusto
+Parámetro,Mediana glucosa (mg/dl),121.000,[117.00; 125.00],[117.00; 125.00],"percentil [117.00; 125.00]; z0=-0.01, a=0.000",Robusto
+Parámetro,Mediana presión (mm/Hg),80.000,[70.00; 80.00],[70.00; 80.00],"percentil [70.00; 80.00]; z0=0.37, a=0.000","Robusto, pero poco informativo (valores en múltiplos de 10)"
+Parámetro,Mediana creatinina (mg/dl),1.300,[1.20; 1.50],[1.20; 1.60],"percentil [1.20; 1.50]; z0=0.30, a=0.009",Robusto (BCa se mueve un paso de la escala discreta)
+Parámetro,Mediana urea (mg/dl),42.000,[39.00; 46.00],[39.00; 46.00],"percentil [39.00; 46.00]; z0=0.11, a=0.000",Robusto
+Parámetro,Proporción ckd,0.625,[0.58; 0.67],[0.58; 0.67],"percentil [0.58; 0.67]; z0=-0.01, a=-0.004",Robusto
+Parámetro,OR tramo 60+,3.345,[2.11; 5.31],[2.12; 5.36],"percentil [2.16; 5.47]; z0=-0.01, a=-0.011",Robusto
+Parámetro,Media creatinina (mg/dl) [no usada en S1],2.882,,,cae 45% sin atípicos; un paciente la mueve 4.1%,No robusta: confirma la Decisión 5 de S1 (usar mediana)
+Prueba,Welch: edad (t),p=3.4e-06,,,"p perm.=2.0e-04 (10,000 perm.); observado a 4.7 DE de la nula",Robusto
+Prueba,Chi-cuadrado: tramo etario,p=4.9e-08,,,"p perm.=1.0e-04 (10,000 perm.); observado a 15.8 DE de la nula",Robusto
+Prueba,Mann-Whitney: glucosa (U),p=2.3e-15,,,"p perm.=2.0e-04 (10,000 perm.); observado a 8.1 DE de la nula",Robusto
+Prueba,Mann-Whitney: presión (U),p=1.6e-08,,,"p perm.=2.0e-04 (10,000 perm.); observado a 5.7 DE de la nula",Robusto
+Prueba,Spearman: presión vs urea,p=3.8e-04,,,"p perm.=1.0e-03 (10,000 perm.); observado a 3.5 DE de la nula; con 100,000 perm. p=4.6e-04",Robusto
+Correlación,Spearman Edad vs creatinina,0.349,,[0.25; 0.44],sin atípicos 0.40; dentro de ckd 0.19 [0.05; 0.33],Robusta
+Correlación,Spearman Glucosa vs creatinina,0.359,,[0.26; 0.45],sin atípicos 0.36; dentro de ckd 0.00 [-0.14; 0.14],Cautela: desaparece dentro de ckd (la produce la mezcla de grupos)
+Correlación,Spearman Presión vs creatinina,0.301,,[0.20; 0.39],sin atípicos 0.19; dentro de ckd 0.15 [0.03; 0.28],Cautela: cambia -38% sin atípicos
+Correlación,Spearman Glucosa vs urea,0.195,,[0.09; 0.29],sin atípicos 0.13; dentro de ckd 0.00 [-0.13; 0.14],Cautela: imprecisa (CV=0.27); cambia -31% sin atípicos; desaparece dentro de ckd (la produce la mezcla de grupos)
+Correlación,Spearman Presión vs urea,0.184,,[0.08; 0.28],sin atípicos 0.09; dentro de ckd 0.13 [0.00; 0.26],Cautela: imprecisa (CV=0.28); cambia -53% sin atípicos y su IC incluye 0

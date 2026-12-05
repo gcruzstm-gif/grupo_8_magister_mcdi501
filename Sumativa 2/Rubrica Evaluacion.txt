@@ -1,0 +1,61 @@
+Instrucciones generales 
+
+En esta evaluación usted deberá implementar métodos computacionales de simulación y remuestreo para validar, profundizar y evaluar la robustez de los resultados obtenidos en la Evaluación Sumativa 1, en el marco de la Fase 3 del proyecto de Aprendizaje Basado en Proyectos. 
+
+Esta evaluación no es independiente. Todo el trabajo debe construirse explícitamente sobre los resultados de la Sumativa 1, utilizando los parámetros estimados, intervalos de confianza, pruebas de hipótesis y correlaciones previamente obtenidas. Si no se utilizan resultados propios de la Sumativa 1, la evaluación no podrá alcanzar la calificación máxima. 
+
+El trabajo se desarrollará de manera grupal y deberá evidenciar trazabilidad metodológica, rigurosidad computacional, capacidad de análisis crítico y correcta interpretación de la incertidumbre asociada a los métodos estadísticos utilizados. Todo el código debe ser reproducible, debidamente documentado y ejecutarse sin errores. 
+
+Instrucciones específicas 
+
+Validación de resultados de la Sumativa 1 mediante bootstrap 
+Utilizando los resultados obtenidos en la Sumativa 1, valide los intervalos de confianza calculados previamente mediante técnicas de bootstrap no paramétrico. Para cada uno de al menos tres parámetros estimados, implemente bootstrap con un mínimo de 10.000 remuestras, calcule intervalos de confianza por método percentil y BCa, y visualice la distribución bootstrap del estadístico. Compare sistemáticamente los intervalos clásicos y bootstrap, analice discrepancias y discuta la confiabilidad de cada método en función de los supuestos involucrados. 
+Validación de pruebas de hipótesis mediante permutación 
+Seleccione al menos una de las pruebas de hipótesis realizadas en la Sumativa 1 e implemente un test de permutación. Calcule el estadístico observado, genere un mínimo de 10.000 permutaciones, obtenga el valor p de permutación y compare los resultados con el valor p paramétrico original. Analice la concordancia o discrepancia entre ambos enfoques y discuta cuál resulta más apropiado para su caso de estudio. 
+Evaluación de estabilidad de correlaciones 
+Seleccione entre tres y cinco correlaciones relevantes obtenidas en la Sumativa 1 y evalúe su estabilidad mediante intervalos de confianza bootstrap al 95 %. Visualice las distribuciones bootstrap e identifique correlaciones robustas e inestables, analizando si los intervalos incluyen el valor cero y si presentan alta variabilidad. 
+Simulación Monte Carlo basada en parámetros de la Sumativa 1 
+Diseñe una simulación Monte Carlo relevante para el problema analizado, utilizando exclusivamente parámetros estimados en la Sumativa 1. Justifique el escenario simulado, implemente la simulación con al menos 10.000 iteraciones, evalúe convergencia y calcule estadísticos relevantes. Visualice los resultados e interprete los escenarios simulados en relación con el fenómeno real y los datos observados previamente. 
+Análisis de robustez 
+Evalúe la sensibilidad de los resultados de la Sumativa 1 frente a outliers y supuestos estadísticos. Utilice técnicas como jackknife, bootstrap o simulaciones con distribuciones alternativas para identificar resultados robustos y sensibles. Elabore una síntesis crítica que permita distinguir conclusiones confiables de aquellas que requieren cautela. 
+Preparación para la Sumativa 3 
+Elabore un reporte de resultados validados que documente los parámetros robustamente estimados, correlaciones estables, observaciones influyentes identificadas y recomendaciones metodológicas para la siguiente fase del proyecto. Este reporte constituirá la entrada directa para la Evaluación Sumativa 3. 
+Características de la evaluación 
+
+Resultado de aprendizaje evaluado:
+
+RA2. Implementar métodos computacionales de simulación y remuestreo para apoyar la toma de decisiones en escenarios complejos. 
+
+Indicadores de desempeño evaluados:
+ID2.1. Implementan procedimientos de simulación y remuestreo (Monte Carlo, bootstrap o jackknife) en Python utilizando librerías especializadas en estadística aplicada.
+ID2.2. Generan datos sintéticos mediante métodos computacionales en la exploración del comportamiento de estimadores y modelos estadísticos.
+ID2.3. Aplican técnicas de análisis de sensibilidad en la evaluación del impacto de las variables de entrada sobre los resultados de la simulación. 
+Tipo de evaluación: sumativa. 
+Modalidad: grupal. 
+Ponderación: 20 %. 
+Producto esperado: informe técnico en PDF (máximo 7 páginas), notebook ejecutable en Python (.ipynb) documentado y repositorio GitHub con carpetas S1 y S2 y archivo de resultados validados. 
+Formato de entrega: PDF + archivo .ipynb + enlace a repositorio GitHub, entregados en Canvas. 
+
+
+
+
+Rubrica de EVALUACION:
+
+Validación bootstrap de intervalos de confianza: Implementa correctamente bootstrap (≥10.000 remuestras), calcula IC percentil y BCa, compara sistemáticamente con IC clásicos de S1, visualiza adecuadamente y analiza críticamente discrepancias y supuestos.
+
+Validación de pruebas de hipótesis mediante permutación: Implementa correctamente test de permutación (≥10.000 permutaciones), compara valores p con S1, visualiza la distribución y discute críticamente la robustez de los resultados.
+
+Evaluación de estabilidad de correlaciones: Estima IC bootstrap para correlaciones relevantes, identifica estabilidad o inestabilidad y fundamenta conclusiones con visualizaciones claras.
+
+Simulación Monte Carlo: Diseña simulación basada en parámetros de S1, implementa correctamente ≥10.000 iteraciones, verifica convergencia, analiza resultados y los interpreta en contexto del problema.
+
+Análisis de robustez: Evalúa rigurosamente sensibilidad a outliers y supuestos, identifica resultados robustos y sensibles, y formula recomendaciones fundamentadas para S3.
+
+Documentación: Documenta claramente resultados validados, parámetros robustos, correlaciones estables, outliers influyentes y recomendaciones metodológicas para S3.
+
+
+
+
+
+
+
