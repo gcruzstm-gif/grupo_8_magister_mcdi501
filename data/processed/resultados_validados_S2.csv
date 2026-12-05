@@ -1,0 +1,18 @@
+Tipo,Resultado de S1,Valor,Validación en S2,Estado
+Parámetro,Edad media por grupo,ckd 54.5 / notckd 46.5 años,"Clásico, percentil y BCa coinciden; jackknife estable",Robusto
+Parámetro,Glucosa mediana (ckd),143.5 mg/dl [130.5; 160.5],Percentil y BCa coinciden con S1,Robusto
+Parámetro,Creatinina mediana (ckd),2.20 mg/dl [2.00; 2.70],Percentil = S1; BCa no confiable (datos discretos),Robusto (usar percentil)
+Parámetro,Presión mediana (ckd),80 mmHg,Datos en múltiplos de 10: IC poco informativos,Usar con cautela
+Parámetro,Creatinina media (ckd),4.11 mg/dl,"Sensible a valores extremos (máx. 48,1)",Preferir mediana
+Prueba,Edad: Welch y chi-cuadrado,"p perm. = 0,0001","Permutación, sin atípicos y casos completos concuerdan",Robusto
+Prueba,Glucosa: Mann-Whitney,"p perm. = 0,0001",Concuerda en todas las versiones,Robusto
+Prueba,Presión: Mann-Whitney,"p perm. = 0,0001",Concuerda; efecto menor sin atípicos,Robusto
+Regla,Tamizaje desde 60 años (OR),OR = 3.35; BCa [2.11; 5.31],Bootstrap coincide con Woolf; estable en todos los escenarios Monte Carlo,Robusto
+Regla,Tamizaje desde 60 años (VPP),"78,1% en S1",Depende de la proporción de ERC (cae a ~20% con 10% ERC),No extrapolar
+Correlación,edad – creatinina,rho = 0.349 [0.254; 0.443],Sin atípicos: rho = 0.402 (p = 8.29e-14),Robusta
+Correlación,glucosa – creatinina,rho = 0.359 [0.262; 0.450],Sin atípicos: rho = 0.356 (p = 1.16e-09),Robusta
+Correlación,presión – creatinina,rho = 0.301 [0.206; 0.389],Sin atípicos: rho = 0.188 (p = 0.00117),Robusta
+Correlación,glucosa – urea,rho = 0.195 [0.091; 0.297],Sin atípicos: rho = 0.135 (p = 0.0224),Robusta pero débil
+Correlación,presión – urea,rho = 0.184 [0.081; 0.283],Sin atípicos: rho = 0.086 (p = 0.132),Sensible a atípicos
+Insumo S3,VIF hemoglobina / hematocrito / eritrocitos,5.04 / 4.96 / 3.05,Colinealidad en el límite (VIF ≈ 5),Usar solo hemoglobina
+Insumo S3,Faltantes por grupo,completos: 42 ckd / 115 notckd,Concentrados en ckd (hasta 57% vs 6%),Imputación múltiple condicionada al diagnóstico
