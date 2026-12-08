@@ -15,6 +15,7 @@
 \usepackage{fancyhdr}
 \usepackage[most]{tcolorbox}
 \usepackage{hyperref}
+\usepackage{xurl}
 \usepackage{booktabs}
 
 % ===================== Etiquetas en español (sin babel) ===========
@@ -176,6 +177,7 @@ Urea (mediana)      & \texttt{ckd}    & 237 & 53,0  & [48,0; 60,0]   & [49,0; 60
 \label{tab:perm}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}l r r r r r l@{}}
 \toprule
 Contraste (estadístico) & $n$ \texttt{ckd}/\texttt{notckd} & Observado & Rango nula & $p$ permutación & $p$ S1 & Decisión \\
@@ -184,7 +186,7 @@ Edad (diferencia de medias, años) & 242 / 149 & 8,02 & [$-6{,}65$; 6,17] & $< 0
 Glucosa ($U$ de Mann-Whitney) & 212 / 144 & 22.813 & [11.565; 18.807] & $< 0{,}0001$ & $2{,}3 \times 10^{-15}$ & Rechaza $H_0$ \\
 Presión ($U$ de Mann-Whitney) & 240 / 148 & 23.644 & [14.296; 21.458] & $< 0{,}0001$ & $1{,}6 \times 10^{-8}$ & Rechaza $H_0$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \begin{figure}[!htbp]
@@ -209,6 +211,7 @@ La permutación solo supone intercambiabilidad bajo $H_0$, así que valida las p
 \label{tab:corr}
 \footnotesize
 \setlength{\tabcolsep}{4.5pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}l r r l r r r r l@{}}
 \toprule
 Par & $n$ & $\rho$ (S1) & IC 95\% bootstrap & Ancho & EE boot. & EE jackk. & Máx.\ cambio jackk. & Estado \\
@@ -219,7 +222,7 @@ Glucosa -- creatinina & 351 & 0,359 & [0,262; 0,452] & 0,190 & 0,048 & 0,049 & 0
 Presión -- urea       & 371 & 0,184 & [0,082; 0,282] & 0,200 & 0,051 & 0,052 & 0,009 & Robusta \\
 Glucosa -- urea       & 351 & 0,195 & [0,091; 0,296] & 0,205 & 0,052 & 0,052 & 0,009 & Robusta \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \begin{figure}[!htbp]
@@ -282,6 +285,7 @@ Se evaluó si las conclusiones de S1 cambian al quitar pacientes extremos o al c
 \label{tab:rob}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}l r r r l l@{}}
 \toprule
 Par & $\rho$ total (S1) & $\rho$ sin atípicos & $p$ sin atípicos & $\rho$ dentro de \texttt{ckd} [IC 95\%] & $\rho$ dentro de \texttt{notckd} [IC 95\%] \\
@@ -292,7 +296,7 @@ Glucosa -- creatinina & 0,359 & 0,356 & $1{,}2 \times 10^{-9}$  & 0,00 [$-0{,}14
 Presión -- urea       & 0,184 & 0,086 & 0,13 & 0,13 [$-0{,}00$; 0,26] & $-0{,}08$ [$-0{,}25$; 0,10] \\
 Glucosa -- urea       & 0,195 & 0,135 & 0,02 & 0,00 [$-0{,}13$; 0,14] & $-0{,}08$ [$-0{,}26$; 0,10] \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \begin{figure}[!htbp]
@@ -311,7 +315,7 @@ Glucosa -- urea       & 0,195 & 0,135 & 0,02 & 0,00 [$-0{,}13$; 0,14] & $-0{,}08
 
 \begin{table}[!htbp]
 \centering
-\caption{Estado de cada resultado de S1 tras la validación computacional.}
+\caption{Estado de cada resultado de S1 tras la validación computacional. El detalle completo (24 resultados con sus cifras) está en \texttt{informe\_sumativa2/resultados\_validados.csv} y \texttt{.md} del repositorio.}
 \label{tab:sintesis}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -345,7 +349,7 @@ Regla ``60 años o más'' (OR = 3,35) & VPP de 79\% en la muestra y 25\% con 13\
 % =====================================================================
 \section{Notebook y repositorio GitHub}
 
-El análisis completo está en el cuaderno \path{Sumativa2_CKD_Codigo.ipynb} del repositorio \url{https://github.com/gcruzstm-gif/grupo_8_magister_mcdi501}, que sigue el orden de este informe y genera todas sus cifras. Reutiliza los datos limpios y las funciones de \path{src/inferencia.py} de S1, guarda las figuras en \path{informe_sumativa2/figuras/} y es reproducible con semilla 42 (reiniciada en cada sección), $B = 10.000$ y las versiones de \path{requirements.txt} (Python 3.13, \texttt{numpy}, \texttt{pandas}, \texttt{scipy} y \texttt{matplotlib}; Harris et al., 2020; McKinney, 2010; Hunter, 2007).
+El análisis completo está en el cuaderno \path{Sumativa2_CKD_Codigo.ipynb} del repositorio \url{https://github.com/gcruzstm-gif/grupo_8_magister_mcdi501}, que sigue el orden de este informe y genera todas sus cifras. Reutiliza los datos limpios y las funciones de \path{src/inferencia.py} de S1, guarda las figuras en \path{informe_sumativa2/figuras/}, exporta en su sección~6 el reporte de resultados validados (\path{resultados_validados.csv} y \path{resultados_validados.md}, entrada directa de la Sumativa~3) y es reproducible con semilla 42 (reiniciada en cada sección), $B = 10.000$ y las versiones de \path{requirements.txt} (Python 3.13, \texttt{numpy}, \texttt{pandas}, \texttt{scipy} y \texttt{matplotlib}; Harris et al., 2020; McKinney, 2010; Hunter, 2007).
 
 % =====================================================================
 \section{Bibliografía (APA 7)}
