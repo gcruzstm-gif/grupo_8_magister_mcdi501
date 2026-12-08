@@ -5,11 +5,11 @@ Generado por `Sumativa2_CKD_Codigo.ipynb` (sección 6) con semilla 42 y B = 10,0
 
 ## 1. Síntesis
 
-- **Robusto:** las diferencias entre `ckd` y `notckd` en edad, glucosa y presión (permutación, sin atípicos, jackknife) y los IC por grupo de edad (media) y de glucosa, urea y creatinina (mediana).
+- **Robusto:** las diferencias entre `ckd` y `notckd` en edad, glucosa y presión (permutación, sin atípicos, jackknife), la asociación tramo etario × diagnóstico (χ² por permutación) con su OR de 60+ (3.35; IC BCa [2.12; 5.40]), los IC por grupo de edad (media) y de glucosa, urea y creatinina (mediana), y las proporciones de hipertensión y diabetes en `ckd`.
 - **Cautela:** la mediana de la presión (baja resolución por registrarse de 10 en 10), las correlaciones con la urea (dependen de pacientes extremos) y, en general, las correlaciones de la muestra total, que reflejan sobre todo la diferencia entre grupos: dentro de `ckd` solo persisten edad–creatinina y presión–creatinina, débiles.
 - **Decisión:** la regla "60 años o más" sirve para priorizar (duplica el rendimiento del tamizaje), pero pierde a cerca de la mitad de los enfermos; el modelo de S3 debe combinar factores.
 
-## 2. Parámetros robustamente estimados (por grupo)
+## 2. Parámetros robustamente estimados (IC por grupo, proporciones y OR)
 
 | Resultado S1 | Grupo | n | Valor S1 | IC 95% S1 | IC 95% S2 | Evidencia S2 | Veredicto | Uso en S3 |
 |---|---|---|---|---|---|---|---|---|
@@ -23,6 +23,9 @@ Generado por `Sumativa2_CKD_Codigo.ipynb` (sección 6) con semilla 42 y B = 10,0
 | Mediana Creatinina (mg/dl) | notckd | 145 | 0.9 | [0.80; 1.00] | percentil [0.80; 1.00]; BCa [0.80; 1.00] | z0 = 0.176; a = 0.0138; 78.0% remuestras = estimación | Robusto | Usar mediana |
 | Mediana Urea (mg/dl) | ckd | 237 | 53.0 | [48.00; 60.00] | percentil [49.00; 60.00]; BCa [49.00; 60.00] | z0 = -0.011; a = 0.0000; 25.1% remuestras = estimación | Robusto | Usar mediana |
 | Mediana Urea (mg/dl) | notckd | 144 | 33.0 | [29.00; 37.00] | percentil [29.00; 37.00]; BCa [29.50; 38.00] | z0 = 0.150; a = 0.0000; 20.0% remuestras = estimación | Robusto | Usar mediana |
+| Proporción: Hipertensión en ckd | ckd | 250 | 0.588 | Wald [0.527; 0.649]; Wilson [0.526; 0.647] | percentil [0.528; 0.648]; BCa [0.528; 0.648] | z0 = -0.011; a = -0.0038; EE Wald 0.0311 vs bootstrap 0.0306 | Robusto | Antecedente candidato del modelo (combinar con la edad) |
+| Proporción: Diabetes en ckd | ckd | 250 | 0.548 | Wald [0.486; 0.610]; Wilson [0.486; 0.609] | percentil [0.488; 0.608]; BCa [0.488; 0.608] | z0 = 0.013; a = -0.0020; EE Wald 0.0315 vs bootstrap 0.0309 | Robusto | Antecedente candidato del modelo (combinar con la edad) |
+| OR edad 60+ vs <60 (ckd vs notckd) | ckd vs notckd | 391 | 3.345 | Woolf [2.11; 5.31] | percentil [2.16; 5.57]; BCa [2.12; 5.40] | bootstrap estratificado (10,000 remuestras); z0 = -0.017; a = -0.0110; 100.00% remuestras OR > 1 | Robusto (los tres IC excluyen 1) | Insumo de la regla 60+; reportar con IC bootstrap (asimétrico) |
 
 ## 3. Pruebas de hipótesis validadas
 
@@ -31,6 +34,7 @@ Generado por `Sumativa2_CKD_Codigo.ipynb` (sección 6) con semilla 42 y B = 10,0
 | t de Welch: Edad: diferencia de medias (años) | ckd vs notckd | 391 | p = 3.4e-06 |  |  | p permutación = 0.0001 (10,000 perm.; 0 tan extremas); sin atípicos p = 7.3e-10 (n = 381) | Robusto | Variable candidata del modelo de detección |
 | Mann-Whitney: Glucosa: U de Mann-Whitney | ckd vs notckd | 356 | p = 2.3e-15 |  |  | p permutación = 0.0001 (10,000 perm.; 0 tan extremas); sin atípicos p = 8.2e-10 (n = 322) | Robusto | Variable candidata del modelo de detección |
 | Mann-Whitney: Presión: U de Mann-Whitney | ckd vs notckd | 388 | p = 1.6e-08 |  |  | p permutación = 0.0001 (10,000 perm.; 0 tan extremas); sin atípicos p = 1.2e-05 (n = 352) | Robusto | Variable candidata del modelo de detección |
+| Chi-cuadrado: tramo etario × diagnóstico | ckd vs notckd | 391 | chi2(2) = 33.68; p = 4.9e-08 |  |  | p permutación = 0.0001 (10,000 perm.; 0 tan extremas); percentil 95 nula 6.08 vs chi2(2) 5.99 | Robusto | Respalda usar la edad (tramo 60+) como criterio de priorización |
 
 ## 4. Estabilidad de correlaciones (Spearman)
 
