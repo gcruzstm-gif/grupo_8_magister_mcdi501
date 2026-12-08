@@ -13,7 +13,7 @@
 
 ## Descripción y Contexto
 
-Este proyecto contiene el código reproducible y los informes técnicos de la Evaluación Formativa 1 y de la Evaluación Sumativa 1. El estudio analiza **400 pacientes** de un hospital en la India con **24 mediciones clínicas** (exámenes de sangre, análisis de orina y antecedentes médicos) junto con su diagnóstico final (`ckd` o `notckd`).
+Este proyecto contiene el código reproducible y los informes técnicos de la Evaluación Formativa 1, la Evaluación Sumativa 1 y la Evaluación Sumativa 2 (validación, simulación y remuestreo de los resultados de la Sumativa 1). El estudio analiza **400 pacientes** de un hospital en la India con **24 mediciones clínicas** (exámenes de sangre, análisis de orina y antecedentes médicos) junto con su diagnóstico final (`ckd` o `notckd`).
 
 ### Problema de decisión
 
@@ -40,18 +40,26 @@ Dado que la enfermedad renal crónica (ERC) suele progresar de forma asintomáti
 │   ├── descriptiva.py                   # Tablas de resumen, asimetría, frecuencias y gráficos
 │   ├── inferencia.py                    # Estimación de IC 95% (t de Student, estadísticos de orden y Wald/Wilson)
 │   └── pruebas.py                       # Contrastes bilaterales (Welch, Chi-cuadrado, Mann-Whitney, Spearman)
-├── informe_formativa1/
+├── formativa1/
+│   ├── Formativa1_CKD_Codigo.ipynb      # Cuaderno de la Formativa 1 con el flujo completo del análisis
 │   ├── Formativa1_CKD_Informe.tex       # Informe técnico en LaTeX (plantilla oficial del curso)
 │   ├── Formativa1_CKD_Informe.pdf       # Informe compilado (entregable en Canvas)
 │   ├── logo_unab.png                    # Logo de la portada (archivo fijo, no se regenera)
 │   └── figuras/                         # Figuras del informe, exportadas a partir de los gráficos del notebook
-├── informe_sumativa1/
+├── sumativa1/
+│   ├── Sumativa1_CKD_Codigo.ipynb       # Cuaderno de la Sumativa 1 (amplía el de la Formativa 1 y guarda las figuras del informe)
 │   ├── Sumativa1_CKD_Informe.tex        # Informe técnico en LaTeX (plantilla oficial del curso)
 │   ├── Sumativa1_CKD_Informe.pdf        # Informe compilado (entregable en Canvas)
 │   ├── logo_unab.png                    # Logo de la portada (archivo fijo, no se regenera)
 │   └── figuras/                         # Figuras del informe, guardadas automáticamente por Sumativa1_CKD_Codigo.ipynb
-├── Formativa1_CKD_Codigo.ipynb          # Cuaderno de la Formativa 1 con el flujo completo del análisis
-├── Sumativa1_CKD_Codigo.ipynb           # Cuaderno de la Sumativa 1 (amplía el de la Formativa 1 y guarda las figuras del informe)
+├── sumativa2/
+│   ├── Sumativa2_CKD_Codigo.ipynb       # Cuaderno de la Sumativa 2 (bootstrap, permutación, Monte Carlo, robustez y reporte para S3)
+│   ├── Sumativa2_CKD_Informe.tex        # Informe técnico de la Sumativa 2 en LaTeX
+│   ├── Sumativa2_CKD_Informe.pdf        # Informe compilado (entregable en Canvas)
+│   ├── resultados_validados.csv         # Reporte de resultados validados (entrada directa de la Sumativa 3)
+│   ├── resultados_validados.md          # Mismo reporte en formato legible, con recomendaciones para S3
+│   ├── logo_unab.png                    # Logo de la portada (archivo fijo, no se regenera)
+│   └── figuras/                         # Figuras del informe, guardadas automáticamente por Sumativa2_CKD_Codigo.ipynb
 ├── requirements.txt                     # Dependencias con versión fija
 └── README.md
 ```
@@ -77,26 +85,32 @@ Las versiones exactas están en `requirements.txt`.
    pip install -r requirements.txt
    ```
 
-3. Abre `Formativa1_CKD_Codigo.ipynb` y `Sumativa1_CKD_Codigo.ipynb`, selecciona el kernel de `.venv` y ejecuta las celdas en orden. Cada cuaderno regenera `data/processed/ckd_limpio.csv`, las tablas estadísticas y las figuras. El de la Sumativa 1 además guarda las figuras del informe en `informe_sumativa1/figuras/`, que se deben generar antes de compilar ese informe.
+   Cada evaluación tiene su propia carpeta (`formativa1/`, `sumativa1/`, `sumativa2/`) con su cuaderno, su informe y sus figuras. Los cuadernos ubican solos la raíz del repositorio (la primera carpeta hacia arriba que contiene `src/` y `data/`), así que funcionan tanto abiertos desde su carpeta como desde la raíz, y siempre leen y escriben en `data/` y en la carpeta de su evaluación.
+
+3. Abre `formativa1/Formativa1_CKD_Codigo.ipynb` y `sumativa1/Sumativa1_CKD_Codigo.ipynb`, selecciona el kernel de `.venv` y ejecuta las celdas en orden. Cada cuaderno regenera `data/processed/ckd_limpio.csv`, las tablas estadísticas y las figuras. El de la Sumativa 1 además guarda las figuras del informe en `sumativa1/figuras/`, que se deben generar antes de compilar ese informe.
+4. Abre `sumativa2/Sumativa2_CKD_Codigo.ipynb` y ejecútalo después del de la Sumativa 1 (lee `data/processed/ckd_limpio.csv` sin volver a limpiarlo). Tarda unos segundos, usa `SEED = 42` reiniciada en cada sección y `B = 10.000`, guarda las figuras en `sumativa2/figuras/` y regenera `sumativa2/resultados_validados.csv` y `.md`.
 
 ### Compilar el informe LaTeX
 
-Los informes usan la plantilla oficial del curso y se compilan con `pdflatex`. Las carpetas `informe_formativa1/` e `informe_sumativa1/` son autocontenidas: en cada una, el `.tex`, `logo_unab.png` y `figuras/` deben quedar juntos.
+Los informes usan la plantilla oficial del curso y se compilan con `pdflatex`. Las carpetas `formativa1/`, `sumativa1/` y `sumativa2/` son autocontenidas: en cada una, el `.tex`, `logo_unab.png` y `figuras/` deben quedar juntos.
 
-* **VS Code:** con la extensión *LaTeX Workshop* y una distribución de LaTeX instalada (MiKTeX o TeX Live), abre `informe_formativa1/Formativa1_CKD_Informe.tex` o `informe_sumativa1/Sumativa1_CKD_Informe.tex` y guarda (`Ctrl+S`) para compilar; `Ctrl+Alt+V` muestra el PDF.
+* **VS Code:** con la extensión *LaTeX Workshop* y una distribución de LaTeX instalada (MiKTeX o TeX Live), abre `formativa1/Formativa1_CKD_Informe.tex`, `sumativa1/Sumativa1_CKD_Informe.tex` o `sumativa2/Sumativa2_CKD_Informe.tex` y guarda (`Ctrl+S`) para compilar; `Ctrl+Alt+V` muestra el PDF.
 
 * **Terminal:**
 
   ```powershell
-  cd informe_formativa1
+  cd formativa1
   pdflatex Formativa1_CKD_Informe.tex
   pdflatex Formativa1_CKD_Informe.tex   # segunda pasada para el índice
-  cd ..\informe_sumativa1
+  cd ..\sumativa1
   pdflatex Sumativa1_CKD_Informe.tex
   pdflatex Sumativa1_CKD_Informe.tex    # segunda pasada para el índice
+  cd ..\sumativa2
+  pdflatex Sumativa2_CKD_Informe.tex
+  pdflatex Sumativa2_CKD_Informe.tex    # segunda pasada para el índice
   ```
 
-* **Overleaf:** *New Project → Upload Project* y sube la carpeta del informe (`informe_formativa1/` o `informe_sumativa1/`) comprimida en `.zip`.
+* **Overleaf:** *New Project → Upload Project* y sube la carpeta del informe (`formativa1/`, `sumativa1/` o `sumativa2/`) comprimida en `.zip`.
 
 Los archivos temporales de LaTeX (`.aux`, `.log`, `.toc`, etc.) están excluidos en `.gitignore`; solo se versionan el `.tex`, el `.pdf`, el logo y las figuras.
 
@@ -138,3 +152,15 @@ Además, el análisis separa las secuelas del daño renal (anemia, creatinina y 
 
 * **Recomendación para modelamiento:** Edad ($\ge 60$ años), glucosa en sangre y presión arterial —junto con antecedentes de hipertensión y diabetes— son variables que se obtienen en una consulta de rutina, y dos de ellas (glucosa y presión arterial) son modificables; por eso son idóneas para priorizar tamizaje e integrar el modelo predictivo de las siguientes etapas.
 * **Limitaciones del alcance:** Estudio transversal de un solo centro hospitalario (establece asociación, no causalidad ni riesgo futuro); grupo `notckd` compuesto exclusivamente por controles sin hipertensión, diabetes ni anemia (lo que amplifica las brechas entre grupos); datos faltantes concentrados en pacientes `ckd` (no MCAR); y posible confusión por edad sobre presión arterial y glucosa que deberá controlarse de forma multivariada.
+
+## Sumativa 2: validación, simulación y remuestreo
+
+El cuaderno `sumativa2/Sumativa2_CKD_Codigo.ipynb` valida los resultados de la Sumativa 1 sin sus supuestos distribucionales, con 10.000 remuestras, permutaciones o iteraciones en cada procedimiento:
+
+1. **Bootstrap (IC percentil y BCa) de 10 parámetros por grupo:** los IC de S1 quedan validados en edad, glucosa, creatinina y urea. Se implementó un BCa con corrección de empates porque `scipy.stats.bootstrap` devuelve `nan` en la presión y la urea. La mediana de la presión es un estimador de baja resolución, porque se registró de 10 en 10 mmHg.
+2. **Test de permutación** de la *t* de Welch (edad) y de las Mann-Whitney (glucosa y presión): $p \approx 0{,}0001$ en las tres, por lo que se confirma el rechazo de $H_0$ de S1.
+3. **Estabilidad de cinco correlaciones de Spearman:** las cinco son robustas en la muestra total (ningún IC incluye el 0).
+4. **Monte Carlo de la regla "tamizar desde los 60 años":** el VPP baja de 79 % en la muestra a 25 % con una prevalencia de 13 %. La regla deja sin detectar a cerca del 51 % de los enfermos, pero reduce a casi la mitad los exámenes por caso detectado. La convergencia se verifica con el EE de Monte Carlo y con cinco semillas.
+5. **Robustez (jackknife, exclusión de atípicos y correlaciones dentro de cada grupo):** las diferencias entre grupos son robustas. En cambio, las correlaciones con la urea dependen de pacientes extremos, y dentro de `ckd` solo persisten edad–creatinina y presión–creatinina. La fila 148 (creatinina 48,1 mg/dl con urea 26) es un probable error de registro.
+
+El **reporte de resultados validados** para la Sumativa 3 está en [`sumativa2/resultados_validados.md`](sumativa2/resultados_validados.md) y, en formato tabular, en `resultados_validados.csv`. Ambos los genera la sección 6 del cuaderno e incluyen parámetros robustos, correlaciones estables, observaciones influyentes y recomendaciones metodológicas.
