@@ -7,7 +7,7 @@ Generado por `Sumativa2_CKD_Codigo.ipynb` (sección 6) con semilla 42 y B = 10,0
 
 - **Robusto:** las diferencias entre `ckd` y `notckd` en edad, glucosa y presión (permutación, sin atípicos, jackknife), la asociación tramo etario × diagnóstico (χ² por permutación) con su OR de 60+ (3.35; IC BCa [2.12; 5.40]), los IC por grupo de edad (media) y de glucosa, urea y creatinina (mediana), y las proporciones de hipertensión y diabetes en `ckd`.
 - **Cautela:** la mediana de la presión (baja resolución por registrarse de 10 en 10), las correlaciones con la urea (dependen de pacientes extremos) y, en general, las correlaciones de la muestra total, que reflejan sobre todo la diferencia entre grupos: dentro de `ckd` solo persisten edad–creatinina y presión–creatinina, débiles.
-- **Decisión:** la regla "60 años o más" sirve para priorizar (duplica el rendimiento del tamizaje), pero pierde a cerca de la mitad de los enfermos; el modelo de S3 debe combinar factores.
+- **Decisión:** la regla "60 años o más" sirve para priorizar (duplica el rendimiento del tamizaje), pero pierde a cerca de la mitad de los enfermos; el modelo de S3 debe combinar factores. Su rendimiento depende sobre todo de la frecuencia de ERC en la población y, entre los parámetros de S1, de p0 (estimado con los controles).
 
 ## 2. Parámetros robustamente estimados (IC por grupo, proporciones y OR)
 
@@ -88,3 +88,5 @@ Generado por `Sumativa2_CKD_Codigo.ipynb` (sección 6) con semilla 42 y B = 10,0
 4. Construir un modelo que combine edad, presión, glucosa, hipertensión y diabetes, y evaluarlo con su VPP bajo prevalencias realistas (13% o menos), no solo con la de la muestra (62,5%).
 5. Tratar la presión, registrada de 10 en 10 mmHg, como variable ordinal o con métodos de rangos.
 6. Mantener las limitaciones de S1 (datos transversales, un solo hospital, controles seleccionados, faltantes concentrados en enfermos), que ningún remuestreo corrige.
+7. Faltantes concentrados en los enfermos (eritrocitos 50%, leucocitos 40%, potasio y sodio 33%, frente a menos de 5% en controles): no son aleatorios. Usar imputación múltiple (MICE) dentro de cada partición de entrenamiento, con indicadores de faltante como variables, y comparar con el análisis de casos completos.
+8. Colinealidad entre marcadores de glóbulos rojos (VIF preliminar: hemoglobina 5,04, hematocrito 4,96, eritrocitos 3,05): incluir un solo marcador (hemoglobina, la de menos faltantes) y recalcular el VIF con el modelo completo.
