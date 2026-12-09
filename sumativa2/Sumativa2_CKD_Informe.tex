@@ -115,7 +115,7 @@ Repositorio GitHub:  & \proyRepo \\
 
 \textbf{Contexto.} El proyecto busca \emph{priorizar a quién solicitar exámenes renales} para detectar a tiempo la enfermedad renal crónica (ERC), con el conjunto \textit{Chronic Kidney Disease} (Rubini et al., 2015): 400 pacientes, 250 con ERC (\texttt{ckd}) y 150 controles (\texttt{notckd}). La Sumativa 1 (S1) concluyó, con métodos clásicos, que la edad, la presión y la glucosa se asocian a la ERC y a los marcadores renales, y propuso \emph{priorizar el tamizaje desde los 60 años} (OR = 3,35). Esta Sumativa 2 (S2) \textbf{verifica si esas conclusiones se mantienen sin sus supuestos} (normalidad, distribuciones de referencia, ausencia de observaciones influyentes), mediante remuestreo y simulación.
 
-\textbf{Datos y diseño computacional.} Se usan los datos limpios de S1 (\path{data/processed/ckd_limpio.csv}) con la misma regla de casos disponibles, y se validan sus parámetros por grupo: la edad media (intervalo $t$) y las medianas de presión, glucosa, creatinina y urea (estadísticos de orden). Todos los procedimientos usan $B = 10.000$ remuestras, permutaciones o iteraciones, con semilla 42 reiniciada en cada sección.
+\textbf{Datos y diseño computacional.} Se usan los datos limpios de S1 (\path{data/processed/ckd_limpio.csv}) con la misma regla de casos disponibles, y se validan sus parámetros por grupo: la edad media (intervalo $t$), las medianas de presión, glucosa, creatinina y urea (estadísticos de orden), las proporciones de hipertensión y diabetes en \texttt{ckd} y la OR de tener 60 años o más. Todos los procedimientos usan $B = 10.000$ remuestras, permutaciones o iteraciones, con semilla 42 reiniciada en cada sección.
 
 \textbf{Alcance.} El remuestreo mide la incertidumbre \emph{dentro} de esta muestra, pero no corrige el sesgo de selección (controles aparentemente elegidos por estar sanos y 62,5\% de enfermos fijado por diseño): los resultados se interpretan por grupo y no como prevalencias.
 
@@ -124,7 +124,7 @@ Repositorio GitHub:  & \proyRepo \\
 
 \textbf{Método.} Para cada uno de los 10 parámetros (5 variables $\times$ 2 grupos) se generaron 10.000 remuestras con reemplazo del tamaño del grupo; la \emph{distribución bootstrap} resultante aproxima la variabilidad del estimador (Efron y Tibshirani, 1993). Con ella se construyeron dos intervalos: el \textbf{percentil} (percentiles 2,5 y 97,5), que no supone simetría, y el \textbf{BCa} (Efron, 1987), que corrige esos percentiles por el sesgo ($z_0$, fracción de remuestras bajo la estimación original) y la aceleración ($a$, calculada por \textit{jackknife}). Para la edad, única media, se agregó el bootstrap normal ($\hat\theta \pm 1{,}96\cdot\text{EE}_{\text{boot}}$), cuyo supuesto de simetría respalda el Teorema Central del Límite con $n \geq 149$.
 
-\textbf{Decisión metodológica: empates en BCa.} La presión se registró en múltiplos de 10, y la urea y la creatinina tienen muchos valores repetidos. Con empates, muchas remuestras dan \emph{exactamente} la mediana original; la fórmula clásica de $z_0$ solo cuenta las estrictamente menores y exagera el sesgo, y el jackknife puede no variar, dejando $a = 0/0$. Por eso \texttt{scipy.stats.bootstrap} (Virtanen et al., 2020) devuelve \texttt{nan} en presión y urea. Se implementó un BCa propio en que los empates cuentan como mitad en $z_0$ y $a = 0$ si el jackknife no varía; donde SciPy funciona, ambos coinciden.
+\textbf{Decisión metodológica: empates en BCa.} La presión se registró en múltiplos de 10, y la urea y la creatinina tienen muchos valores repetidos. Con empates, muchas remuestras dan \emph{exactamente} la mediana original; la fórmula clásica de $z_0$ solo cuenta las estrictamente menores y exagera el sesgo, y el jackknife puede no variar, dejando $a = 0/0$. Por eso \texttt{scipy.stats.bootstrap} (Virtanen et al., 2020) devuelve \texttt{nan} en presión y urea. Se usó la función BCa del apunte del curso (Maidana, 2026) con dos ajustes estándar: los empates cuentan como mitad en $z_0$ y $a = 0$ si el jackknife no varía; donde SciPy funciona, ambos dan intervalos prácticamente iguales.
 
 \begin{table}[!htbp]
 \centering
@@ -160,16 +160,18 @@ Urea (mediana)      & \texttt{ckd}    & 237 & 53,0  & [48,0; 60,0]   & [49,0; 60
 \textbf{Resultados.} Los 10 parámetros se agrupan en tres casos (Tabla~\ref{tab:boot} y Figura~\ref{fig:boot}):
 \begin{itemize}[leftmargin=1.2em,itemsep=0.1em,topsep=0.2em]
 \item \textbf{Edad: los cuatro métodos coinciden.} Clásico, percentil, BCa y normal ([52,35; 56,73] y [44,04; 48,99]) difieren en menos de 0,2 años; $z_0$ y $a$ son prácticamente cero y la distribución bootstrap es simétrica (asimetría $-0{,}10$ y $0{,}00$). El intervalo $t$ de S1 queda validado y es el más eficiente.
-\item \textbf{Glucosa y urea: diferencias de redondeo.} Percentil y BCa se apartan del intervalo por estadísticos de orden en media unidad como máximo y el sesgo es pequeño ($|z_0| \leq 0{,}15$).
+\item \textbf{Glucosa y urea: diferencias de redondeo.} Percentil y BCa se apartan del intervalo por estadísticos de orden en una unidad como máximo (límite superior de la urea en \texttt{notckd}: 38 frente a 37) y el sesgo es pequeño ($|z_0| \leq 0{,}15$).
 \item \textbf{Creatinina en \texttt{ckd} y presión: discrepancias explicadas por los empates.} En la creatinina, el 42\% de las remuestras repite 2,2~mg/dl; BCa estima un sesgo apreciable ($z_0 = -0{,}47$) y corre el intervalo a [1,90; 2,50]. Con una distribución tan escalonada esa corrección es poco confiable, pero \emph{ningún} método se superpone con el intervalo de los controles. La presión es el caso límite: el 97\% (\texttt{ckd}) y el 92\% (\texttt{notckd}) de las remuestras repiten la mediana y BCa colapsa a [80; 80], un intervalo de ancho cero que aparenta una precisión inexistente. \textbf{Para la presión se adopta el IC percentil} ([75; 80] y [70; 80]), que solo lee lo que ocurrió en las remuestras sin suponer continuidad.
 \end{itemize}
+
+\textbf{Proporciones de S1.} Las de hipertensión (0,588) y diabetes (0,548) en \texttt{ckd} se remuestrearon igual que la edad (cada paciente aporta un 1 o un 0): percentil y BCa ([0,528; 0,648] y [0,488; 0,608]) difieren del Wald de S1 en 0,002 como máximo y el EE bootstrap (0,031) iguala al de Wald, por lo que quedan validadas.
 
 \textbf{Confiabilidad según supuestos.} El IC clásico es confiable si su supuesto se cumple (media con $n$ grande); el percentil funciona aun con datos discretos; BCa es el más preciso con estadísticos continuos y asimétricos, pero el más sensible a los empates. En conjunto, \textbf{los intervalos de S1 quedan validados en su contenido clínico} (los grupos no se superponen en edad, glucosa, creatinina ni urea), salvo que la mediana de la presión tiene baja resolución y su diferencia debe evaluarse con rangos (sección~3).
 
 % =====================================================================
 \section{Validación de pruebas de hipótesis mediante permutación}
 
-\textbf{Método.} Si $H_0$ es cierta y el diagnóstico no se relaciona con la variable, las etiquetas \texttt{ckd} y \texttt{notckd} son intercambiables. Se calculó el estadístico observado, se barajaron las etiquetas 10.000 veces manteniendo los tamaños de grupo y se formó la distribución nula; el valor $p$ bilateral es la proporción de permutaciones al menos tan extremas como lo observado, con $p = (k+1)/(B+1)$ para que nunca sea 0 (Good, 2005). Se validaron las tres pruebas de S1 sobre factores de riesgo, permutando la diferencia de medias para la $t$ de Welch de la edad y el mismo estadístico $U$ para las Mann-Whitney de glucosa y presión. Como el menor $p$ posible es $\approx 0{,}0001$, se valida la \emph{decisión}, no el valor exacto.
+\textbf{Método.} Si $H_0$ es cierta y el diagnóstico no se relaciona con la variable, las etiquetas \texttt{ckd} y \texttt{notckd} son intercambiables. Se calculó el estadístico observado, se barajaron las etiquetas 10.000 veces manteniendo los tamaños de grupo y se formó la distribución nula; el valor $p$ bilateral es la proporción de permutaciones al menos tan extremas como lo observado, con $p = (k+1)/(B+1)$ para que nunca sea 0 (Good, 2005). Se validaron las cuatro pruebas de S1 sobre factores de riesgo, permutando la diferencia de medias para la $t$ de Welch de la edad, el mismo estadístico $U$ para las Mann-Whitney de glucosa y presión, y el $\chi^2$ de la Prueba~2 (tramo etario $<$40, 40--59 y 60+ $\times$ diagnóstico), en que se baraja el diagnóstico manteniendo los tramos y el $p$ usa la cola superior. Como el menor $p$ posible es $\approx 0{,}0001$, se valida la \emph{decisión}, no el valor exacto.
 
 \begin{table}[!htbp]
 \centering
@@ -185,6 +187,7 @@ Contraste (estadístico) & $n$ \texttt{ckd}/\texttt{notckd} & Observado & Rango 
 Edad (diferencia de medias, años) & 242 / 149 & 8,02 & [$-6{,}65$; 6,17] & $< 0{,}0001$ & $3{,}4 \times 10^{-6}$ & Rechaza $H_0$ \\
 Glucosa ($U$ de Mann-Whitney) & 212 / 144 & 22.813 & [11.565; 18.807] & $< 0{,}0001$ & $2{,}3 \times 10^{-15}$ & Rechaza $H_0$ \\
 Presión ($U$ de Mann-Whitney) & 240 / 148 & 23.644 & [14.296; 21.458] & $< 0{,}0001$ & $1{,}6 \times 10^{-8}$ & Rechaza $H_0$ \\
+Tramo etario $\times$ diagnóstico ($\chi^2$, 2 gl) & 242 / 149 & 33,68 & [0,01; 18,86] & $< 0{,}0001$ & $4{,}9 \times 10^{-8}$ & Rechaza $H_0$ \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -192,13 +195,15 @@ Presión ($U$ de Mann-Whitney) & 240 / 148 & 23.644 & [14.296; 21.458] & $< 0{,}
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.9\textwidth]{fig_permutacion.png}
-\caption{Distribución nula por permutación (azul), valor observado (línea continua) y su reflejo en la cola opuesta (discontinua).}
+\caption{Distribución nula por permutación (histograma), valor observado (línea continua) y su reflejo en la cola opuesta (discontinua).}
 \label{fig:perm}
 \end{figure}
 
-\textbf{Resultados.} En las tres pruebas \textbf{ninguna} de las 10.000 permutaciones alcanzó un valor tan extremo como el observado (Tabla~\ref{tab:perm}, Figura~\ref{fig:perm}), y ambos enfoques concuerdan en rechazar $H_0$. En la edad, la diferencia de 8,0 años queda muy fuera de la nula (de $-6{,}7$ a 6,2 años); como la permutación no supone normalidad ni varianzas iguales, confirma que la asimetría de la edad en \texttt{ckd} ($-1{,}17$) no afectaba a la prueba de Welch. El resultado más informativo es la \textbf{presión}: aunque el bootstrap de la mediana dio intervalos que se tocan, el $U$ observado (23.644) supera el máximo de la nula (21.458). La diferencia es real; el problema era la baja resolución de la mediana, mientras que Mann-Whitney usa los rangos de todos los pacientes.
+\textbf{Resultados.} En las cuatro pruebas \textbf{ninguna} de las 10.000 permutaciones alcanzó un valor tan extremo como el observado (Tabla~\ref{tab:perm}, Figura~\ref{fig:perm}), y ambos enfoques concuerdan en rechazar $H_0$. En la edad, la diferencia de 8,0 años queda muy fuera de la nula (de $-6{,}7$ a 6,2 años); como la permutación no supone normalidad ni varianzas iguales, confirma que la asimetría de la edad en \texttt{ckd} ($-1{,}17$) no afectaba a la prueba de Welch. El resultado más informativo es la \textbf{presión}: aunque el bootstrap de la mediana dio intervalos que se tocan, el $U$ observado (23.644) supera el máximo de la nula (21.458). La diferencia es real; el problema era la baja resolución de la mediana, mientras que Mann-Whitney usa los rangos de todos los pacientes. En el $\chi^2$, además, la nula de permutación casi coincide con la $\chi^2(2)$ teórica (percentil 95: 6,08 frente a 5,99), así que el $p$ asintótico de S1 era confiable y no solo su decisión.
 
 La permutación solo supone intercambiabilidad bajo $H_0$, así que valida las pruebas aun con asimetría y empates, y su límite de resolución no altera ninguna decisión, ni siquiera con el umbral de Bonferroni de S1 ($0{,}005$).
+
+\textbf{IC bootstrap de la OR.} La OR de tener 60 años o más (3,35; IC de Woolf [2,11; 5,31]) se remuestreó dentro de cada grupo (242 y 149, como fija el diseño): IC percentil [2,16; 5,57] y BCa [2,12; 5,40], con el 100\% de las remuestras sobre 1. Su distribución bootstrap es asimétrica a la derecha (asimetría 1,02, que baja a 0,16 en escala logarítmica); por eso Woolf, construido sobre el logaritmo, coincide con BCa en el límite inferior y es algo más estrecho en el superior. La asociación que sustenta la regla de la sección~5 queda validada y conviene reportarla con el IC bootstrap, que es asimétrico.
 
 % =====================================================================
 \section{Estabilidad de correlaciones}
@@ -237,7 +242,7 @@ Glucosa -- urea       & 351 & 0,195 & [0,091; 0,296] & 0,205 & 0,052 & 0,052 & 0
 % =====================================================================
 \section{Simulación Monte Carlo de la regla de tamizaje}
 
-\textbf{Objetivo y modelo.} Como la muestra tiene 62,5\% de enfermos por diseño, se simuló \textbf{qué rendimiento tendría la regla de los 60 años en poblaciones con menos enfermos}, el escenario real de decisión. Los parámetros provienen de la tabla de contingencia de la Prueba~2 de S1: sensibilidad de la regla $p_1 = P(\text{edad} \geq 60 \mid \text{ERC}) = 118/242 = 0{,}488$ y tasa de falsos positivos $p_0 = P(\text{edad} \geq 60 \mid \text{sin ERC}) = 33/149 = 0{,}221$ (especificidad 0,779), que reproducen la OR de 3,35. Se definieron cuatro escenarios de proporción de enfermos $\pi$: 62,5\% (la muestra, para validar el modelo), 30\% (consulta de alto riesgo, ilustrativo), 13\% (prevalencia mundial aproximada de ERC; Hill et al., 2016) y 5\% (bajo riesgo). En cada una de las 10.000 iteraciones: (1) se sortean $p_1$ y $p_0$ de una normal con su error estándar de Wald, para propagar la incertidumbre de S1; (2) se simula una cohorte de $N = 1.000$ personas con enfermos $\sim \text{Binomial}(N, \pi)$; (3) los verdaderos positivos son $\text{Binomial}(\text{enfermos}, p_1)$ y los falsos positivos $\text{Binomial}(\text{sanos}, p_0)$; (4) se calculan el \textbf{valor predictivo positivo} (VPP, \% de derivados que tiene ERC), los \textbf{exámenes por caso detectado} y la \textbf{ganancia} VPP$/\pi$ frente a examinar al azar.
+\textbf{Objetivo y modelo.} Como la muestra tiene 62,5\% de enfermos por diseño, se simuló \textbf{qué rendimiento tendría la regla de los 60 años en poblaciones con menos enfermos}, el escenario real de decisión. Los parámetros provienen de la tabla de contingencia de la Prueba~2 de S1: sensibilidad de la regla $p_1 = P(\text{edad} \geq 60 \mid \text{ERC}) = 118/242 = 0{,}488$ y tasa de falsos positivos $p_0 = P(\text{edad} \geq 60 \mid \text{sin ERC}) = 33/149 = 0{,}221$ (especificidad 0,779), que reproducen la OR de 3,35 (IC BCa [2,12; 5,40], sección~3). Se definieron cuatro escenarios de proporción de enfermos $\pi$: 62,5\% (la muestra, para validar el modelo), 30\% (consulta de alto riesgo, ilustrativo), 13\% (prevalencia mundial aproximada de ERC; Hill et al., 2016) y 5\% (bajo riesgo). En cada una de las 10.000 iteraciones: (1) se sortean $p_1$ y $p_0$ de una normal con su error estándar de Wald, para propagar la incertidumbre de S1; (2) se simula una cohorte de $N = 1.000$ personas con enfermos $\sim \text{Binomial}(N, \pi)$; (3) los verdaderos positivos son $\text{Binomial}(\text{enfermos}, p_1)$ y los falsos positivos $\text{Binomial}(\text{sanos}, p_0)$; (4) se calculan el \textbf{valor predictivo positivo} (VPP, \% de derivados que tiene ERC), los \textbf{exámenes por caso detectado} y la \textbf{ganancia} VPP$/\pi$ frente a examinar al azar.
 
 \begin{table}[!htbp]
 \centering
@@ -268,12 +273,14 @@ Bajo riesgo (5\%)        & 0,104 & 0,106 & [0,060; 0,163] & 9,7 & 20,0 & 2,11 & 
 
 \textbf{Validación y convergencia.} En el escenario de la muestra, el VPP simulado (78,6\%) reproduce el 78,1\% de enfermos entre los mayores de 60 observado en S1, por lo que el modelo puede usarse para extrapolar. En el escenario de 13\% la media acumulada se estabiliza desde unas 1.000 iteraciones (Figura~\ref{fig:mc}c); con 10.000, el error estándar de Monte Carlo es 0,0004 y cinco semillas distintas dan VPP medios que difieren en 0,12 puntos, por lo que \textbf{10.000 iteraciones son suficientes}. La media simulada (25,0\%) supera en 0,3 puntos al valor teórico (24,8\%), unos 6 EE de Monte Carlo: no es error de simulación, sino el efecto de propagar la incertidumbre de $p_1$ y $p_0$ por una función no lineal.
 
+\textbf{Análisis de sensibilidad.} Para saber qué entrada pesa más, en el escenario de 13\% se movió cada una a los extremos de su rango plausible dejando las demás en su valor puntual (VPP por Bayes, base 24,8\%). $p_1$, dentro de su IC 95\% de S1, mueve el VPP de 22,3\% a 27,1\% (4,8 puntos); $p_0$, de 20,2\% a 32,0\% (11,8 puntos), y $\pi$, entre 5\% y 30\%, de 10,4\% a 48,5\% (38,2 puntos). La decisión depende ante todo de la frecuencia de ERC en la población atendida y, entre los parámetros de S1, de $p_0$, estimado con los controles, el grupo más débil del conjunto de datos: mejorarlo con controles no seleccionados es lo que más reduciría la incertidumbre.
+
 \textbf{Resultados e implicancia.} El rendimiento de la regla \textbf{depende fuertemente de la composición} (Tabla~\ref{tab:mc}): de cada 100 derivados, 79 tendrían ERC en la muestra, pero solo 25 (IC 95\% de 18 a 34) con un 13\% de enfermos y cerca de 11 con un 5\%. La sensibilidad, en cambio, es estable: en todos los escenarios la regla deja sin detectar a cerca del 51\% de los enfermos (los menores de 60). Aun así es útil: reduce a casi la mitad los exámenes necesarios para encontrar un caso (4,1 en lugar de 7,7 en la población general) y su ganancia \emph{aumenta} cuanto menos frecuente es la enfermedad. La regla es razonable como \textbf{criterio de priorización}, pero no como criterio único, lo que respalda combinarla con glucosa y presión.
 
 % =====================================================================
 \section{Análisis de robustez}
 
-Se evaluó si las conclusiones de S1 cambian al quitar pacientes extremos o al cambiar un supuesto, en tres pasos: jackknife (observaciones influyentes), repetición de las pruebas sin atípicos (regla de $1{,}5\cdot\text{RIC}$ de S1) y cálculo de las correlaciones dentro de cada grupo, en vez de en la muestra total.
+Se evaluó si las conclusiones de S1 cambian al quitar pacientes extremos o al cambiar un supuesto, en cuatro pasos: jackknife (observaciones influyentes), repetición de las pruebas sin atípicos (regla de $1{,}5\cdot\text{RIC}$ de S1), cálculo de las correlaciones dentro de cada grupo, en vez de en la muestra total, y cuantificación de faltantes y colinealidad como insumos para S3.
 
 \textbf{Jackknife y observaciones influyentes.} La \emph{media} de creatinina en \texttt{ckd} depende de un solo paciente: al quitar la fila 148 (creatinina de 48,1~mg/dl) baja de 4,11 a 3,93~mg/dl, mientras que la \emph{mediana} cambia como máximo 0,05 al quitar cualquier paciente, lo que confirma la decisión de S1 de usar medianas. Ese registro es incoherente: con una creatinina 40 veces la normal tiene urea de 26~mg/dl, cuando en los demás pacientes con creatinina sobre 15 la urea va de 132 a 391 (salvo la fila 6: creatinina 24, urea 54). Es un \textbf{probable error de registro}; no se modifica, porque los datos de S1 son la base común, pero se cuantifica su efecto.
 
@@ -291,9 +298,9 @@ Se evaluó si las conclusiones de S1 cambian al quitar pacientes extremos o al c
 Par & $\rho$ total (S1) & $\rho$ sin atípicos & $p$ sin atípicos & $\rho$ dentro de \texttt{ckd} [IC 95\%] & $\rho$ dentro de \texttt{notckd} [IC 95\%] \\
 \midrule
 Edad -- creatinina    & 0,349 & 0,396 & $1{,}6 \times 10^{-13}$ & \textbf{0,19} [0,05; 0,32] & 0,01 [$-0{,}15$; 0,18] \\
-Presión -- creatinina & 0,301 & 0,188 & $1{,}2 \times 10^{-3}$  & \textbf{0,16} [0,02; 0,28] & 0,09 [$-0{,}08$; 0,25] \\
+Presión -- creatinina & 0,301 & 0,188 & $1{,}2 \times 10^{-3}$  & \textbf{0,15} [0,02; 0,28] & 0,09 [$-0{,}08$; 0,25] \\
 Glucosa -- creatinina & 0,359 & 0,356 & $1{,}2 \times 10^{-9}$  & 0,00 [$-0{,}14$; 0,14] & 0,15 [$-0{,}02$; 0,31] \\
-Presión -- urea       & 0,184 & 0,086 & 0,13 & 0,13 [$-0{,}00$; 0,26] & $-0{,}08$ [$-0{,}25$; 0,10] \\
+Presión -- urea       & 0,184 & 0,086 & 0,13 & 0,13 [$-0{,}003$; 0,26] & $-0{,}08$ [$-0{,}25$; 0,10] \\
 Glucosa -- urea       & 0,195 & 0,135 & 0,02 & 0,00 [$-0{,}13$; 0,14] & $-0{,}08$ [$-0{,}26$; 0,10] \\
 \bottomrule
 \end{tabular}}
@@ -302,11 +309,13 @@ Glucosa -- urea       & 0,195 & 0,135 & 0,02 & 0,00 [$-0{,}13$; 0,14] & $-0{,}08
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.6\textwidth]{fig_robustez_correlaciones.png}
-\caption{Correlación en la muestra total (negro) frente a la correlación dentro de \texttt{ckd} (rojo) y de \texttt{notckd} (azul), con IC 95\% bootstrap.}
+\caption{Correlación en la muestra total (negro, línea superior de cada par) frente a la correlación dentro de \texttt{ckd} (rojo ladrillo, central) y de \texttt{notckd} (verde azulado, inferior), con IC 95\% bootstrap.}
 \label{fig:rob}
 \end{figure}
 
-\textbf{Correlaciones dentro de cada grupo.} Es el hallazgo más importante para la etapa siguiente (Figura~\ref{fig:rob}). Al calcularlas dentro de cada diagnóstico, las correlaciones se debilitan fuertemente: glucosa--creatinina pasa de 0,36 a prácticamente 0 en los enfermos, y solo \textbf{edad--creatinina (0,19) y presión--creatinina (0,16)} siguen siendo robustas, y solo dentro de \texttt{ckd}. Gran parte de la correlación total se explica porque \emph{los enfermos tienen a la vez más edad, glucosa y creatinina que los controles}, no por una relación dentro de cada grupo.
+\textbf{Correlaciones dentro de cada grupo.} Es el hallazgo más importante para la etapa siguiente (Figura~\ref{fig:rob}). Al calcularlas dentro de cada diagnóstico, las correlaciones se debilitan fuertemente: glucosa--creatinina pasa de 0,36 a prácticamente 0 en los enfermos, y solo \textbf{edad--creatinina (0,19) y presión--creatinina (0,15)} siguen siendo robustas, y solo dentro de \texttt{ckd}. Gran parte de la correlación total se explica porque \emph{los enfermos tienen a la vez más edad, glucosa y creatinina que los controles}, no por una relación dentro de cada grupo.
+
+\textbf{Faltantes y colinealidad (insumos para S3).} Como pidió la retroalimentación de S1, se cuantificaron dos problemas de variables que no son factores de riesgo, pero que pueden entrar al modelo. Los faltantes se concentran en los enfermos: en \texttt{ckd} falta el 49,6\% de los eritrocitos, el 39,6\% de los leucocitos, un tercio del potasio y el sodio y entre 15\% y 27\% de la glucosa, la hemoglobina y el hematocrito, frente a menos de 5\% en \texttt{notckd}, por lo que \textbf{no son completamente aleatorios}; edad, presión, creatinina y urea tienen cerca de 5\% o menos. El VIF preliminar ($1/(1-R^2)$, $n = 264$) de hemoglobina (5,04) y hematocrito (4,96) queda en el límite de 5 (eritrocitos: 3,05): miden casi lo mismo y no conviene incluirlos juntos.
 
 \textbf{Conclusiones confiables y conclusiones con cautela.} Son \textbf{confiables} las diferencias entre grupos en edad, glucosa y presión (resisten permutación, exclusión de atípicos y jackknife) y el uso de medianas en las variables asimétricas. Requieren \textbf{cautela} las correlaciones factor--marcador de la muestra total: son estables, pero reflejan en buena parte la diferencia entre grupos, y las de la urea dependen de los extremos.
 
@@ -315,7 +324,7 @@ Glucosa -- urea       & 0,195 & 0,135 & 0,02 & 0,00 [$-0{,}13$; 0,14] & $-0{,}08
 
 \begin{table}[!htbp]
 \centering
-\caption{Estado de cada resultado de S1 tras la validación computacional. El detalle completo (24 resultados con sus cifras) está en \texttt{informe\_sumativa2/resultados\_validados.csv} y \texttt{.md} del repositorio.}
+\caption{Estado de cada resultado de S1 tras la validación computacional. El detalle completo (41 resultados con sus cifras) está en \texttt{sumativa2/resultados\_validados.csv} y \texttt{.md} del repositorio.}
 \label{tab:sintesis}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -325,11 +334,14 @@ Resultado de S1 & Validación en S2 & Estado \\
 \midrule
 Edad media por grupo (IC $t$) & Clásico, normal, percentil y BCa coinciden ($z_0, a \approx 0$) & \textbf{Robusto} \\
 Medianas de glucosa, urea y creatinina & Percentil y BCa coinciden con S1; la media de creatinina depende de 1 paciente, la mediana no & \textbf{Robusto} (usar mediana) \\
+Proporciones de hipertensión y diabetes en \texttt{ckd} & Percentil y BCa difieren de Wald en $\leq 0{,}002$; EE bootstrap $\approx$ EE Wald & \textbf{Robusto} \\
 Mediana de presión por grupo & BCa colapsa por empates; IC percentil [75; 80] y [70; 80] & \textbf{Cautela}: baja resolución \\
 Diferencias de edad, glucosa y presión & Permutación $p < 0{,}0001$; se mantienen sin atípicos & \textbf{Robusto} \\
+Tramo etario $\times$ diagnóstico ($\chi^2$) y OR de 60+ & Permutación $p < 0{,}0001$; IC bootstrap de la OR: percentil [2,16; 5,57] y BCa [2,12; 5,40] & \textbf{Robusto} (reportar IC bootstrap) \\
 Correlaciones factor--creatinina & IC bootstrap excluyen 0 y jackknife estable; dentro de grupo solo persisten edad y presión en \texttt{ckd} & \textbf{Estables}, mediadas por el diagnóstico \\
 Correlaciones factor--urea & No significativas sin atípicos ni dentro de grupo & \textbf{Cautela} \\
-Regla ``60 años o más'' (OR = 3,35) & VPP de 79\% en la muestra y 25\% con 13\% de enfermos; sensibilidad $\approx$ 49\%; reduce a la mitad los exámenes por caso & \textbf{Útil para priorizar}, no como criterio único \\
+Regla ``60 años o más'' (OR = 3,35) & VPP de 79\% en la muestra y 25\% con 13\% de enfermos; sensibilidad $\approx$ 49\%; reduce a la mitad los exámenes por caso; más sensible a $\pi$ y $p_0$ & \textbf{Útil para priorizar}, no como criterio único \\
+Faltantes y colinealidad (insumos S3) & Faltantes de 15\% a 50\% en \texttt{ckd} frente a $<$ 5\% en \texttt{notckd}; VIF hemoglobina 5,04 y hematocrito 4,96 & \textbf{Para S3}: imputación múltiple y un solo marcador \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -344,6 +356,8 @@ Regla ``60 años o más'' (OR = 3,35) & VPP de 79\% en la muestra y 25\% con 13\
 \item Construir un modelo que combine edad, presión, glucosa, hipertensión y diabetes, y evaluarlo con su VPP bajo prevalencias realistas (13\% o menos), no solo con la de la muestra.
 \item Tratar la presión, registrada de 10 en 10~mmHg, como variable ordinal o con métodos de rangos.
 \item Mantener las limitaciones de S1 (datos transversales, un solo hospital, controles seleccionados, faltantes concentrados en enfermos), que ningún remuestreo corrige.
+\item Imputar los faltantes con imputación múltiple (MICE) ajustada dentro de cada partición de entrenamiento, con indicadores de faltante como variables; considerar excluir los eritrocitos (50\% faltante) y comparar con el análisis de casos completos.
+\item Incluir un solo marcador de glóbulos rojos (hemoglobina, la de menos faltantes) y recalcular el VIF con el modelo completo.
 \end{enumerate}
 
 % =====================================================================
@@ -362,6 +376,7 @@ El análisis completo está en el cuaderno \path{sumativa2/Sumativa2_CKD_Codigo.
 \item Harris, C. R., Millman, K. J., van der Walt, S. J., et al. (2020). Array programming with NumPy. \textit{Nature, 585}, 357--362. \url{https://doi.org/10.1038/s41586-020-2649-2}
 \item Hill, N. R., Fatoba, S. T., Oke, J. L., Hirst, J. A., O'Callaghan, C. A., Lasserson, D. S. y Hobbs, F. D. R. (2016). Global prevalence of chronic kidney disease: A systematic review and meta-analysis. \textit{PLOS ONE, 11}(7), e0158765. \url{https://doi.org/10.1371/journal.pone.0158765}
 \item Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. \textit{Computing in Science \& Engineering, 9}(3), 90--95. \url{https://doi.org/10.1109/MCSE.2007.55}
+\item Maidana, J. P. (2026). \textit{Apuntes de Estadística Computacional para la Toma de Decisiones} [Material del curso]. Universidad Andrés Bello.
 \item McKinney, W. (2010). Data structures for statistical computing in Python. En S. van der Walt y J. Millman (Eds.), \textit{Proceedings of the 9th Python in Science Conference} (pp. 56--61). \url{https://doi.org/10.25080/Majora-92bf1922-00a}
 \item Rubini, L., Soundarapandian, P. y Eswaran, P. (2015). \textit{Chronic kidney disease} [Conjunto de datos]. UCI Machine Learning Repository. \url{https://doi.org/10.24432/C5G020}
 \item Virtanen, P., Gommers, R., Oliphant, T. E., et al. (2020). SciPy 1.0: Fundamental algorithms for scientific computing in Python. \textit{Nature Methods, 17}, 261--272. \url{https://doi.org/10.1038/s41592-019-0686-2}
