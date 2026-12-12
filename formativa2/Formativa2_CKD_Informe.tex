@@ -50,16 +50,6 @@
 % ===================== Comandos del docente ========================
 \newcommand{\guia}[1]{{\small\itshape\color{gris}#1}\par\vspace{0.15em}}
 
-% Caja de información de la evaluación (escala de grises):
-\newtcolorbox{infobox}[1][Información de la evaluación]{colback=black!3,colframe=negro,
-  fonttitle=\bfseries,coltitle=white,title={#1},boxrule=0.6pt,arc=1pt,
-  left=8pt,right=8pt,top=6pt,bottom=6pt,breakable}
-
-% Caja de conexión con evaluaciones previas (gris, sin color):
-\newtcolorbox{conexionbox}[1][Conexión con evaluaciones anteriores]{colback=black!6,colframe=gris,
-  fonttitle=\bfseries,coltitle=white,title={#1},boxrule=0.6pt,arc=1pt,
-  left=8pt,right=8pt,top=6pt,bottom=6pt,breakable}
-
 % ===================== Datos del grupo ==================
 \newcommand{\proyTitulo}{\begin{tabular}[t]{@{}l@{}}Factores de riesgo para la detección temprana\\de la Enfermedad Renal Crónica (ERC)\end{tabular}}
 \newcommand{\proyIntegrantes}{\begin{tabular}[t]{@{}l@{}}Cristopher Contreras Arlegui\\Gabriel Cruz San Martín\\Giuliano Garcés Vega\\Ana Hermosilla Paz\end{tabular}}
@@ -104,19 +94,6 @@ Repositorio GitHub:  & \proyRepo \\
 
 \clearpage
 \pagenumbering{arabic}
-\begin{infobox}
-\textbf{Fase del proyecto:} Fase 3: Desarrollo del proyecto\\
-\textbf{Modalidad:} Grupal\qquad\textbf{Ponderación:} 0\,\% (formativa)\\
-\textbf{Entregables:} Notebook \texttt{formativa2/Formativa2\_CKD\_Codigo.ipynb} ejecutable, con síntesis final en Markdown \textperiodcentered\ este informe breve (opcional)\\
-\textbf{Resultado de aprendizaje (RA3):} evaluar modelos de regresión para problemas de predicción y clasificación en contextos de negocio o ingeniería.\\
-\textbf{Indicadores:} ID3.1, ID3.2.\\
-\textbf{Prerrequisito:} Sumativas 1 y 2 completadas (usarán sus resultados).
-\end{infobox}
-\begin{conexionbox}
-Esta práctica \textbf{no es independiente}: usa los datos limpios de la Sumativa 1 (S1), la separación entre factores de riesgo y secuelas del daño renal, y los resultados validados por remuestreo en la Sumativa 2 (S2), que el notebook lee directamente de \path{sumativa2/resultados_validados.csv}. Es una versión simplificada (un modelo logístico e imputación simple) que prepara la Sumativa 3.
-\end{conexionbox}
-
-\vspace{0.5em}
 \tableofcontents
 \newpage
 
@@ -126,15 +103,15 @@ Esta práctica \textbf{no es independiente}: usa los datos limpios de la Sumativ
 
 \subsection{Hallazgos de S1 y S2}
 
-El problema de decisión es \emph{priorizar a quién solicitar exámenes renales} para detectar a tiempo la enfermedad renal crónica (ERC). Se usa el conjunto limpio de S1 (\path{data/processed/ckd_limpio.csv}): 400 pacientes, 250 con ERC (\texttt{ckd}) y 150 controles (\texttt{notckd}), un reparto fijado por diseño y no una prevalencia (Rubini et al., 2015).
+El problema de decisión es \emph{priorizar a quién solicitar exámenes renales} para detectar a tiempo la enfermedad renal crónica (ERC). Se usa el conjunto limpio de la Sumativa 1 (S1; \path{data/processed/ckd_limpio.csv}): 400 pacientes, 250 con ERC (\texttt{ckd}) y 150 controles (\texttt{notckd}), un reparto fijado por diseño y no una prevalencia (Rubini et al., 2015).
 
 \textbf{Desde S1.} Las variables más correlacionadas (Spearman) con el diagnóstico son la hemoglobina ($\rho = -0{,}80$), el hematocrito ($-0{,}78$), los eritrocitos ($-0{,}73$) y la creatinina ($0{,}71$), pero S1 las clasificó como \textbf{secuelas} del daño renal: para medirlas hay que hacer el examen que se quiere priorizar. Entre los \textbf{factores de riesgo previos}, la glucosa ($\rho = 0{,}42$), la presión arterial ($0{,}29$) y la edad ($0{,}28$) tienen asociaciones moderadas y significativas, confirmadas por los contrastes de S1: edad +8 años en \texttt{ckd} (Welch, $p = 3{,}4\times10^{-6}$, $d = 0{,}49$; OR de 60+ = 3,35), glucosa (Mann-Whitney, $p = 2{,}3\times10^{-15}$, $r = 0{,}49$) y presión ($p = 1{,}6\times10^{-8}$, $r = 0{,}33$). En cuanto a calidad, solo 157 de 400 pacientes tienen las 24 variables completas, pero en los tres factores los faltantes son bajos (edad 2,2\%, presión 3,0\%, glucosa 11,0\%). S1 corrigió cuatro valores imposibles y \textbf{conservó} los atípicos según la regla 1,5$\cdot$RIC (presión 9,3\%, glucosa 9,6\%), por ser valores reales de ERC avanzada.
 
-\textbf{Desde S2.} El remuestreo confirmó que las diferencias en edad, glucosa y presión son \textbf{robustas} (permutación $p \approx 0{,}0001$, se mantienen sin atípicos y con jackknife), al igual que la OR de 60+ (IC BCa [2,12; 5,40]) y las proporciones de hipertensión (58,8\%) y diabetes (54,8\%) en \texttt{ckd}. S2 agregó dos advertencias útiles para modelar: la presión tiene baja resolución (se registró de 10 en 10 mmHg) y los faltantes \textbf{no son aleatorios}, ya que la glucosa falta 3,8 veces más en \texttt{ckd} (15,2\%) que en \texttt{notckd} (4,0\%). Su recomendación fue combinar edad, presión, glucosa, hipertensión y diabetes, y evaluar el modelo con prevalencias realistas.
+\textbf{Desde S2.} El remuestreo de la Sumativa 2 (S2), cuyos resultados el notebook lee de \path{sumativa2/resultados_validados.csv}, confirmó que las diferencias en edad, glucosa y presión son \textbf{robustas} (permutación $p \approx 0{,}0001$, se mantienen sin atípicos y con jackknife), al igual que la OR de 60+ (IC BCa [2,12; 5,40]) y las proporciones de hipertensión (58,8\%) y diabetes (54,8\%) en \texttt{ckd}. S2 agregó dos advertencias útiles para modelar: la presión tiene baja resolución (se registró de 10 en 10 mmHg) y los faltantes \textbf{no son aleatorios}, ya que la glucosa falta 3,8 veces más en \texttt{ckd} (15,2\%) que en \texttt{notckd} (4,0\%). Su recomendación fue combinar edad, presión, glucosa, hipertensión y diabetes, y evaluar el modelo con prevalencias realistas.
 
 \subsection{Tratamiento de datos, partición y estandarización}
 
-\textbf{Partición.} Se dividió en 70\% de entrenamiento (280) y 30\% de prueba (120), \textbf{estratificado} por diagnóstico (62,5\% de ERC en ambos) y con semilla 42. Se dividió \emph{antes} de imputar y estandarizar, para que ninguna información del conjunto de prueba influya en el ajuste.
+\textbf{Partición.} Se dividió en 70\% de entrenamiento (280) y 30\% de prueba (120), \textbf{estratificado} por diagnóstico (62,5\% de ERC en ambos) y con semilla 42, usando \texttt{scikit-learn} (Pedregosa et al., 2011). Se dividió \emph{antes} de imputar y estandarizar, para que ninguna información del conjunto de prueba influya en el ajuste.
 
 \textbf{Faltantes: imputación por la mediana del entrenamiento.} Eliminar filas habría descartado 60 pacientes, 51 de ellos con ERC (85\%). Como los faltantes no son aleatorios (S2), el modelo se habría entrenado y evaluado sin los enfermos con datos incompletos. La mediana (edad 54, presión 80, glucosa 120) conserva a todos los pacientes y es robusta a la asimetría y a los atípicos que S1 decidió conservar. Su costo es atenuar la diferencia entre grupos (a un enfermo sin glucosa le asigna un valor típico), un sesgo que juega en contra del modelo y hace conservador el desempeño reportado. S1 descartó imputar para \emph{describir} (achicaba la DE); aquí el objetivo es \emph{predecir} y los faltantes de los predictores son pocos.
 
@@ -164,7 +141,7 @@ Se evaluó también usar $\log(\text{glucosa})$ por su asimetría ($\approx 2$).
 
 \subsection{Ajuste e interpretación de coeficientes}
 
-El modelo se ajustó por máxima verosimilitud con \texttt{statsmodels} (Seabold y Perktold, 2010) sobre los 280 pacientes de entrenamiento: $\operatorname{logit} P(\text{ERC}) = \beta_0 + \beta_1 z_{\text{edad}} + \beta_2 z_{\text{presión}} + \beta_3 z_{\text{glucosa}}$. El modelo es significativo en conjunto (razón de verosimilitudes, $p = 6{,}5\times10^{-19}$), con un pseudo-$R^2$ de McFadden de 0,24. La Tabla~\ref{tab:coef} resume los coeficientes. Para facilitar la lectura clínica, el OR se traduce a incrementos con sentido práctico mediante $\exp(\beta\,\Delta/\text{DE})$.
+El modelo se ajustó por máxima verosimilitud (Hosmer et al., 2013) con \texttt{statsmodels} (Seabold y Perktold, 2010) sobre los 280 pacientes de entrenamiento: $\operatorname{logit} P(\text{ERC}) = \beta_0 + \beta_1 z_{\text{edad}} + \beta_2 z_{\text{presión}} + \beta_3 z_{\text{glucosa}}$. El modelo es significativo en conjunto (razón de verosimilitudes, $p = 6{,}5\times10^{-19}$), con un pseudo-$R^2$ de McFadden (1974) de 0,24, que se considera un ajuste bueno (valores entre 0,2 y 0,4; McFadden, 1979). La Tabla~\ref{tab:coef} resume los coeficientes. Para facilitar la lectura clínica, el OR se traduce a incrementos con sentido práctico mediante $\exp(\beta\,\Delta/\text{DE})$.
 
 \begin{table}[!htbp]
 \centering
@@ -193,7 +170,7 @@ Glucosa        & 1,768 & 0,378 & 5,86 & [2,79; 12,28] & $<0{,}001$ & 3,47 por 50
 
 \subsection{Diagnóstico de multicolinealidad}
 
-Los VIF son 1,04 (edad), 1,03 (presión) y 1,06 (glucosa), muy lejos del umbral de 5, y las correlaciones de Spearman entre predictores no superan 0,21. Cada variable aporta información propia y los errores estándar no están inflados por colinealidad. La colinealidad que S2 anticipó (hemoglobina--hematocrito, VIF $\approx 5$) no aplica porque esas variables no entran. El problema que sí se detectó y documentó fue la \textbf{separación casi completa} (sección 2.1), resuelta al excluir hipertensión y diabetes.
+Los VIF son 1,04 (edad), 1,03 (presión) y 1,06 (glucosa), muy lejos del umbral de 5 (James et al., 2013), y las correlaciones de Spearman entre predictores no superan 0,21. Cada variable aporta información propia y los errores estándar no están inflados por colinealidad. La colinealidad que S2 anticipó (hemoglobina--hematocrito, VIF $\approx 5$) no aplica porque esas variables no entran. El problema que sí se detectó y documentó fue la \textbf{separación casi completa} (sección 2.1), resuelta al excluir hipertensión y diabetes.
 
 % =====================================================================
 \section{Evaluación de desempeño predictivo}
@@ -241,7 +218,7 @@ La \textbf{accuracy} (0,742) supera en 12 puntos a la línea base, pero depende 
 
 \subsection{Curva ROC y AUC}
 
-El \textbf{AUC en prueba es 0,817}, con un IC 95\% por bootstrap estratificado (10.000 remuestras, como en S2) de [0,739; 0,888]. Según los rangos de referencia (0,5 azar; 0,6--0,7 pobre; 0,7--0,8 aceptable; 0,8--0,9 bueno; $>0{,}9$ excelente), la discriminación es \textbf{buena} (Hosmer et al., 2013). Equivale a que, al tomar al azar un paciente con ERC y uno sin ERC, el modelo asigna mayor probabilidad al enfermo el 82\% de las veces (Hanley y McNeil, 1982), usando solo tres datos de consulta y ningún examen renal. El límite inferior del IC cae en el rango “aceptable”, lo que refleja la incertidumbre de evaluar con 120 pacientes. No hay sobreajuste: el AUC de entrenamiento (0,807) es prácticamente igual al de prueba. En la Figura~\ref{fig:roc}, bajar el umbral llevaría la sensibilidad a $\approx 0{,}87$, a costa de $\approx 50$\% de falsos positivos.
+El \textbf{AUC en prueba es 0,817}, con un IC 95\% por bootstrap estratificado (10.000 remuestras, como en S2; Efron y Tibshirani, 1993) de [0,739; 0,888]. Según los rangos de referencia (0,5 azar; 0,6--0,7 pobre; 0,7--0,8 aceptable; 0,8--0,9 bueno; $>0{,}9$ excelente), la discriminación es \textbf{buena} (Maidana, 2026). Equivale a que, al tomar al azar un paciente con ERC y uno sin ERC, el modelo asigna mayor probabilidad al enfermo el 82\% de las veces (Hanley y McNeil, 1982), usando solo tres datos de consulta y ningún examen renal. El límite inferior del IC cae en el rango “aceptable”, lo que refleja la incertidumbre de evaluar con 120 pacientes. No hay sobreajuste: el AUC de entrenamiento (0,807) es prácticamente igual al de prueba. En la Figura~\ref{fig:roc}, bajar el umbral llevaría la sensibilidad a $\approx 0{,}87$, a costa de $\approx 50$\% de falsos positivos.
 
 \subsection{Desempeño en la población y sensibilidad de las decisiones}
 
@@ -266,11 +243,15 @@ Para verificar las decisiones, se compararon dos alternativas con la misma parti
 \small
 \item Albert, A. y Anderson, J. A. (1984). On the existence of maximum likelihood estimates in logistic regression models. \textit{Biometrika, 71}(1), 1--10. \url{https://doi.org/10.1093/biomet/71.1.1}
 \item Burnham, K. P. y Anderson, D. R. (2002). \textit{Model selection and multimodel inference: A practical information-theoretic approach} (2.\textsuperscript{a} ed.). Springer.
+\item Efron, B. y Tibshirani, R. J. (1993). \textit{An introduction to the bootstrap}. Chapman \& Hall/CRC. \url{https://doi.org/10.1201/9780429246593}
 \item Firth, D. (1993). Bias reduction of maximum likelihood estimates. \textit{Biometrika, 80}(1), 27--38. \url{https://doi.org/10.1093/biomet/80.1.27}
 \item Hanley, J. A. y McNeil, B. J. (1982). The meaning and use of the area under a receiver operating characteristic (ROC) curve. \textit{Radiology, 143}(1), 29--36. \url{https://doi.org/10.1148/radiology.143.1.7063747}
 \item Hill, N. R., Fatoba, S. T., Oke, J. L., Hirst, J. A., O'Callaghan, C. A., Lasserson, D. S. y Hobbs, F. D. R. (2016). Global prevalence of chronic kidney disease: A systematic review and meta-analysis. \textit{PLOS ONE, 11}(7), e0158765. \url{https://doi.org/10.1371/journal.pone.0158765}
 \item Hosmer, D. W., Lemeshow, S. y Sturdivant, R. X. (2013). \textit{Applied logistic regression} (3.\textsuperscript{a} ed.). Wiley.
+\item James, G., Witten, D., Hastie, T. y Tibshirani, R. (2013). \textit{An introduction to statistical learning: With applications in R}. Springer. \url{https://doi.org/10.1007/978-1-4614-7138-7}
 \item Maidana, J. P. (2026). \textit{Apuntes de Estadística Computacional para la Toma de Decisiones} [Material del curso]. Universidad Andrés Bello.
+\item McFadden, D. (1974). Conditional logit analysis of qualitative choice behavior. En P. Zarembka (Ed.), \textit{Frontiers in econometrics} (pp. 105--142). Academic Press.
+\item McFadden, D. (1979). Quantitative methods for analysing travel behaviour of individuals: Some recent developments. En D. A. Hensher y P. R. Stopher (Eds.), \textit{Behavioural travel modelling} (pp. 279--318). Croom Helm.
 \item Pedregosa, F., Varoquaux, G., Gramfort, A., et al. (2011). Scikit-learn: Machine learning in Python. \textit{Journal of Machine Learning Research, 12}, 2825--2830.
 \item Rubini, L., Soundarapandian, P. y Eswaran, P. (2015). \textit{Chronic kidney disease} [Conjunto de datos]. UCI Machine Learning Repository. \url{https://doi.org/10.24432/C5G020}
 \item Seabold, S. y Perktold, J. (2010). statsmodels: Econometric and statistical modeling with Python. En \textit{Proceedings of the 9th Python in Science Conference} (pp. 92--96). \url{https://doi.org/10.25080/Majora-92bf1922-011}
