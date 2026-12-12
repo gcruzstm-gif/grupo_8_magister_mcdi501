@@ -1,0 +1,280 @@
+\documentclass[11pt,a4paper]{article}
+
+% ===================== Codificación y fuentes =====================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+% ===================== Página y utilidades ========================
+\usepackage[left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\graphicspath{{figuras/}}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{xurl}
+\usepackage{booktabs}
+
+% ===================== Etiquetas en español (sin babel) ===========
+\renewcommand{\contentsname}{Índice}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\refname}{Bibliografía}
+
+% ===================== Escala de grises (sin color) ================
+\definecolor{negro}{RGB}{0,0,0}
+\definecolor{gris}{RGB}{90,90,90}
+\definecolor{grisclaro}{RGB}{150,150,150}
+\definecolor{fillgray}{RGB}{175,175,175}
+
+% ===================== Hipervínculos (negro) =======================
+\hypersetup{colorlinks=true, linkcolor=negro, urlcolor=negro, citecolor=negro}
+
+% ===================== Estilo de títulos ===========================
+\titleformat{\section}{\large\bfseries\color{negro}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{negro}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.4em}{0.4em}
+\titlespacing*{\subsection}{0pt}{1.0em}{0.3em}
+
+% ===================== Pie de página ===============================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[L]{\footnotesize\color{gris}Magíster en Ciencia de Datos e Inteligencia Artificial}
+\fancyfoot[R]{\footnotesize\color{gris}\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% ===================== Comandos del docente ========================
+\newcommand{\guia}[1]{{\small\itshape\color{gris}#1}\par\vspace{0.15em}}
+
+% Caja de información de la evaluación (escala de grises):
+\newtcolorbox{infobox}[1][Información de la evaluación]{colback=black!3,colframe=negro,
+  fonttitle=\bfseries,coltitle=white,title={#1},boxrule=0.6pt,arc=1pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,breakable}
+
+% Caja de conexión con evaluaciones previas (gris, sin color):
+\newtcolorbox{conexionbox}[1][Conexión con evaluaciones anteriores]{colback=black!6,colframe=gris,
+  fonttitle=\bfseries,coltitle=white,title={#1},boxrule=0.6pt,arc=1pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,breakable}
+
+% ===================== Datos del grupo ==================
+\newcommand{\proyTitulo}{\begin{tabular}[t]{@{}l@{}}Factores de riesgo para la detección temprana\\de la Enfermedad Renal Crónica (ERC)\end{tabular}}
+\newcommand{\proyIntegrantes}{\begin{tabular}[t]{@{}l@{}}Cristopher Contreras Arlegui\\Gabriel Cruz San Martín\\Giuliano Garcés Vega\\Ana Hermosilla Paz\end{tabular}}
+\newcommand{\proyDataset}{Chronic Kidney Disease (UCI Machine Learning Repository, id 336)}
+\newcommand{\proyDocente}{Jean Paul Maidana González}
+\newcommand{\proyFecha}{12/12/2026}
+\newcommand{\proyRepo}{\url{https://github.com/gcruzstm-gif/grupo_8_magister_mcdi501}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+
+\begin{document}
+\pagenumbering{gobble}
+
+\thispagestyle{empty}
+\begin{center}
+\vspace*{1.0cm}
+\includegraphics[height=4.4cm]{logo_unab.png}\\[1.3cm]
+
+{\footnotesize\color{gris}\MakeUppercase{Magíster en Ciencia de Datos e Inteligencia Artificial}}\\[0.15cm]
+{\footnotesize\color{grisclaro}MCDI501: Estadística Computacional para la Toma de Decisiones}\\[2.0cm]
+
+{\Large\bfseries\color{negro} Evaluación Formativa 2}\\[0.45cm]
+{\large\color{negro} Modelamiento Predictivo (práctica)}\\[1.0cm]
+
+{\small\itshape\color{gris} Informe de práctica grupal \textperiodcentered\ 0\,\% (formativa)}
+\end{center}
+
+\vspace{1.6cm}
+
+\begin{flushleft}
+\setlength{\extrarowheight}{5pt}
+\begin{tabular}{@{}>{\bfseries\color{negro}}l l@{}}
+Título del proyecto: & \proyTitulo \\
+Integrantes:         & \proyIntegrantes \\
+Dataset:             & \proyDataset \\
+Docente:             & \proyDocente \\
+Fecha:               & \proyFecha \\
+Repositorio GitHub:  & \proyRepo \\
+\end{tabular}
+\end{flushleft}
+
+\clearpage
+\pagenumbering{arabic}
+\begin{infobox}
+\textbf{Fase del proyecto:} Fase 3: Desarrollo del proyecto\\
+\textbf{Modalidad:} Grupal\qquad\textbf{Ponderación:} 0\,\% (formativa)\\
+\textbf{Entregables:} Notebook \texttt{formativa2/Formativa2\_CKD\_Codigo.ipynb} ejecutable, con síntesis final en Markdown \textperiodcentered\ este informe breve (opcional)\\
+\textbf{Resultado de aprendizaje (RA3):} evaluar modelos de regresión para problemas de predicción y clasificación en contextos de negocio o ingeniería.\\
+\textbf{Indicadores:} ID3.1, ID3.2.\\
+\textbf{Prerrequisito:} Sumativas 1 y 2 completadas (usarán sus resultados).
+\end{infobox}
+\begin{conexionbox}
+Esta práctica \textbf{no es independiente}: usa los datos limpios de la Sumativa 1 (S1), la separación entre factores de riesgo y secuelas del daño renal, y los resultados validados por remuestreo en la Sumativa 2 (S2), que el notebook lee directamente de \path{sumativa2/resultados_validados.csv}. Es una versión simplificada (un modelo logístico e imputación simple) que prepara la Sumativa 3.
+\end{conexionbox}
+
+\vspace{0.5em}
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{Preparación de datos para modelamiento}
+\guia{(21 pts) Carguen el dataset utilizado en evaluaciones anteriores; documenten explícitamente hallazgos de S1 y de S2. Apliquen una estrategia básica de tratamiento de faltantes justificada, dividan en train/test (70/30) y estandaricen variables numéricas cuando corresponda.}
+
+\subsection{Hallazgos de S1 y S2}
+
+El problema de decisión es \emph{priorizar a quién solicitar exámenes renales} para detectar a tiempo la enfermedad renal crónica (ERC). Se usa el conjunto limpio de S1 (\path{data/processed/ckd_limpio.csv}): 400 pacientes, 250 con ERC (\texttt{ckd}) y 150 controles (\texttt{notckd}), un reparto fijado por diseño y no una prevalencia (Rubini et al., 2015).
+
+\textbf{Desde S1.} Las variables más correlacionadas (Spearman) con el diagnóstico son la hemoglobina ($\rho = -0{,}80$), el hematocrito ($-0{,}78$), los eritrocitos ($-0{,}73$) y la creatinina ($0{,}71$), pero S1 las clasificó como \textbf{secuelas} del daño renal: para medirlas hay que hacer el examen que se quiere priorizar. Entre los \textbf{factores de riesgo previos}, la glucosa ($\rho = 0{,}42$), la presión arterial ($0{,}29$) y la edad ($0{,}28$) tienen asociaciones moderadas y significativas, confirmadas por los contrastes de S1: edad +8 años en \texttt{ckd} (Welch, $p = 3{,}4\times10^{-6}$, $d = 0{,}49$; OR de 60+ = 3,35), glucosa (Mann-Whitney, $p = 2{,}3\times10^{-15}$, $r = 0{,}49$) y presión ($p = 1{,}6\times10^{-8}$, $r = 0{,}33$). En cuanto a calidad, solo 157 de 400 pacientes tienen las 24 variables completas, pero en los tres factores los faltantes son bajos (edad 2,2\%, presión 3,0\%, glucosa 11,0\%). S1 corrigió cuatro valores imposibles y \textbf{conservó} los atípicos según la regla 1,5$\cdot$RIC (presión 9,3\%, glucosa 9,6\%), por ser valores reales de ERC avanzada.
+
+\textbf{Desde S2.} El remuestreo confirmó que las diferencias en edad, glucosa y presión son \textbf{robustas} (permutación $p \approx 0{,}0001$, se mantienen sin atípicos y con jackknife), al igual que la OR de 60+ (IC BCa [2,12; 5,40]) y las proporciones de hipertensión (58,8\%) y diabetes (54,8\%) en \texttt{ckd}. S2 agregó dos advertencias útiles para modelar: la presión tiene baja resolución (se registró de 10 en 10 mmHg) y los faltantes \textbf{no son aleatorios}, ya que la glucosa falta 3,8 veces más en \texttt{ckd} (15,2\%) que en \texttt{notckd} (4,0\%). Su recomendación fue combinar edad, presión, glucosa, hipertensión y diabetes, y evaluar el modelo con prevalencias realistas.
+
+\subsection{Tratamiento de datos, partición y estandarización}
+
+\textbf{Partición.} Se dividió en 70\% de entrenamiento (280) y 30\% de prueba (120), \textbf{estratificado} por diagnóstico (62,5\% de ERC en ambos) y con semilla 42. Se dividió \emph{antes} de imputar y estandarizar, para que ninguna información del conjunto de prueba influya en el ajuste.
+
+\textbf{Faltantes: imputación por la mediana del entrenamiento.} Eliminar filas habría descartado 60 pacientes, 51 de ellos con ERC (85\%). Como los faltantes no son aleatorios (S2), el modelo se habría entrenado y evaluado sin los enfermos con datos incompletos. La mediana (edad 54, presión 80, glucosa 120) conserva a todos los pacientes y es robusta a la asimetría y a los atípicos que S1 decidió conservar. Su costo es atenuar la diferencia entre grupos (a un enfermo sin glucosa le asigna un valor típico), un sesgo que juega en contra del modelo y hace conservador el desempeño reportado. S1 descartó imputar para \emph{describir} (achicaba la DE); aquí el objetivo es \emph{predecir} y los faltantes de los predictores son pocos.
+
+\textbf{Estandarización.} Los predictores se estandarizaron con la media y la DE del entrenamiento (DE: edad 16,3 años; presión 14,3 mmHg; glucosa 71,1 mg/dl), de modo que los odds ratios se comparen por desviación estándar. La Figura~\ref{fig:distrib} muestra por qué estas variables separan los grupos: los controles \textbf{nunca} superan 80 mmHg ni 140 mg/dl, un rasgo del diseño de la muestra.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{f2_fig1_distribuciones.png}
+\caption{Distribución de los tres predictores por diagnóstico en el entrenamiento (datos observados). Los enfermos tienen más edad y colas largas de presión y glucosa.}
+\label{fig:distrib}
+\end{figure}
+
+% =====================================================================
+\section{Modelo de regresión logística}
+\guia{(30 pts) Seleccionen 3 a 5 variables predictoras basándose en S1 y S2, justificando cada elección. Ajusten el modelo, presenten el resumen e interpreten coeficientes, odds ratios y significancia estadística. Realicen un diagnóstico básico mediante VIF y documenten problemas de multicolinealidad si los detectan.}
+
+\subsection{Selección de variables}
+
+Se seleccionaron \textbf{tres} predictores: \textbf{edad}, \textbf{presión arterial} y \textbf{glucosa en sangre}. Los tres cumplen un doble filtro: (i) asociación significativa con el diagnóstico en S1 y (ii) robustez validada por remuestreo en S2. Además, se obtienen en una consulta de rutina y dos de ellos son modificables. Se excluyeron dos grupos de variables:
+
+\begin{itemize}[leftmargin=1.2em,itemsep=0.1em,topsep=0.2em]
+\item \textbf{Secuelas} (creatinina, urea, hemoglobina, hematocrito): aunque son las más correlacionadas, incluirlas convertiría el modelo de \emph{priorización} en uno de \emph{diagnóstico}, que necesita el examen renal.
+\item \textbf{Hipertensión y diabetes}, pese a la recomendación de S2: \textbf{ningún control las tiene} (0 de 148). Esto produce \emph{separación casi completa}, situación en que el estimador de máxima verosimilitud no existe (Albert y Anderson, 1984). Al incluirlas, \texttt{statsmodels} no converge, sus coeficientes ($\approx 25$) implican OR del orden de $10^{11}$ con errores estándar de $\approx 52.000$ y $p = 1$, y la edad cambia de signo. Su asociación perfecta es un artefacto de la selección de los controles, no un efecto estimable.
+\end{itemize}
+
+Se evaluó también usar $\log(\text{glucosa})$ por su asimetría ($\approx 2$). El AIC en entrenamiento favoreció la escala original (290,7 frente a 300,7; una diferencia mayor que 10 es evidencia fuerte, según Burnham y Anderson, 2002), que además se interpreta directamente en mg/dl.
+
+\subsection{Ajuste e interpretación de coeficientes}
+
+El modelo se ajustó por máxima verosimilitud con \texttt{statsmodels} (Seabold y Perktold, 2010) sobre los 280 pacientes de entrenamiento: $\operatorname{logit} P(\text{ERC}) = \beta_0 + \beta_1 z_{\text{edad}} + \beta_2 z_{\text{presión}} + \beta_3 z_{\text{glucosa}}$. El modelo es significativo en conjunto (razón de verosimilitudes, $p = 6{,}5\times10^{-19}$), con un pseudo-$R^2$ de McFadden de 0,24. La Tabla~\ref{tab:coef} resume los coeficientes. Para facilitar la lectura clínica, el OR se traduce a incrementos con sentido práctico mediante $\exp(\beta\,\Delta/\text{DE})$.
+
+\begin{table}[!htbp]
+\centering
+\caption{Regresión logística (entrenamiento, $n = 280$). OR por 1 DE con IC 95\% de Wald y OR por incremento clínico.}
+\label{tab:coef}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}l r r r l r l@{}}
+\toprule
+Variable & $\beta$ & EE & OR (1 DE) & IC 95\% OR & $p$ & OR por incremento clínico \\
+\midrule
+Intercepto     & 1,067 & 0,206 & 2,91 & [1,94; 4,35]  & $<0{,}001$ & --- \\
+Edad           & 0,259 & 0,143 & 1,30 & [0,98; 1,71]  & 0,069      & 1,17 por 10 años [0,99; 1,39] \\
+Presión        & 0,913 & 0,201 & 2,49 & [1,68; 3,69]  & $<0{,}001$ & 1,90 por 10 mmHg [1,44; 2,50] \\
+Glucosa        & 1,768 & 0,378 & 5,86 & [2,79; 12,28] & $<0{,}001$ & 3,47 por 50 mg/dl [2,06; 5,83] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}[leftmargin=1.2em,itemsep=0.15em,topsep=0.2em]
+\item \textbf{Glucosa.} Es el predictor más fuerte: con la edad y la presión fijas, cada 50 mg/dl adicionales multiplican por 3,5 las odds de ERC. Es coherente con S1, donde tuvo el mayor tamaño del efecto ($r = 0{,}49$). Su IC es ancho y su magnitud está inflada porque ningún control supera los 140 mg/dl.
+\item \textbf{Presión arterial.} Cada 10 mmHg casi duplican las odds de ERC (OR = 1,90). Al ser modificable, es el factor más accionable para la prevención.
+\item \textbf{Edad.} Su OR es mayor que 1 (1,17 por década), pero \textbf{no es significativa} al 5\% ($p = 0{,}069$; el IC incluye 1) cuando se ajusta por presión y glucosa. No contradice a S1: allí se contrastó sola, y S1 ya había advertido una posible confusión, porque presión y glucosa aumentan con los años ($\rho$ edad--glucosa = 0,21). Se mantiene porque S2 la validó como el hallazgo más robusto y su $p$ está cerca del umbral con solo 280 pacientes.
+\item \textbf{Intercepto.} Las odds de ERC de un paciente promedio (2,91) reflejan el 62,5\% fijado por diseño, por lo que no deben leerse como un riesgo poblacional.
+\end{itemize}
+
+\subsection{Diagnóstico de multicolinealidad}
+
+Los VIF son 1,04 (edad), 1,03 (presión) y 1,06 (glucosa), muy lejos del umbral de 5, y las correlaciones de Spearman entre predictores no superan 0,21. Cada variable aporta información propia y los errores estándar no están inflados por colinealidad. La colinealidad que S2 anticipó (hemoglobina--hematocrito, VIF $\approx 5$) no aplica porque esas variables no entran. El problema que sí se detectó y documentó fue la \textbf{separación casi completa} (sección 2.1), resuelta al excluir hipertensión y diabetes.
+
+% =====================================================================
+\section{Evaluación de desempeño predictivo}
+\guia{(30 pts) Generen predicciones sobre el conjunto de prueba; construyan y visualicen la matriz de confusión; calculen e interpreten accuracy, precision, recall y F1-score en el contexto del problema. Generen la curva ROC, calculen el AUC e interprétenlo según los rangos de referencia.}
+
+\subsection{Matriz de confusión y métricas}
+
+El modelo se aplicó a los 120 pacientes de prueba (75 con ERC y 45 sin ERC), que no se usaron en el ajuste, con un umbral de 0,5 sobre la probabilidad estimada (Figura~\ref{fig:cm}). En tamizaje, el error caro es el \textbf{falso negativo}: un enfermo que sigue sin diagnóstico mientras su función renal se deteriora en silencio. Un falso positivo solo cuesta un examen innecesario.
+
+\begin{table}[!htbp]
+\centering
+\caption{Métricas en el conjunto de prueba (clase positiva: ERC; umbral 0,5).}
+\label{tab:metricas}
+\small
+\begin{tabular}{@{}l c l@{}}
+\toprule
+Métrica & Valor & Lectura en el problema \\
+\midrule
+Accuracy             & 0,742 & 89 de 120 aciertos; la línea base “todos con ERC” logra 0,625 \\
+Precision (VPP)      & 0,797 & 8 de cada 10 pacientes enviados a examen tienen ERC \\
+Recall (sensibilidad)& 0,787 & detecta 59 de 75 enfermos; 16 quedan sin detectar \\
+F1-score             & 0,792 & precisión y sensibilidad equilibradas \\
+Especificidad        & 0,667 & 15 de 45 controles serían examinados sin necesitarlo \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La \textbf{accuracy} (0,742) supera en 12 puntos a la línea base, pero depende del reparto 250/150 y no basta por sí sola. La \textbf{precision} (0,797) indica que el modelo rara vez “gasta” exámenes, aunque este valor depende de la proporción de enfermos en la muestra (sección 3.3). El \textbf{recall} (0,787) es la métrica crítica: el modelo detecta a casi 4 de cada 5 enfermos, pero deja pasar a 1 de cada 5. El \textbf{F1} (0,792) confirma que ambas métricas están balanceadas. El punto débil es la \textbf{especificidad} (0,667), porque varios controles tienen valores “normales altos” (por ejemplo, 80 mmHg, la mediana de los enfermos). Dado el costo asimétrico de los errores, conviene bajar el umbral en S3 para ganar sensibilidad.
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[t]{0.46\textwidth}
+\centering
+\includegraphics[width=\textwidth]{f2_fig2_confusion.png}
+\caption{Matriz de confusión en prueba (umbral 0,5). Filas: clase real; columnas: clase predicha.}
+\label{fig:cm}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.5\textwidth}
+\centering
+\includegraphics[width=\textwidth]{f2_fig3_roc.png}
+\caption{Curva ROC en prueba. El punto marca el umbral 0,5; la diagonal, el azar.}
+\label{fig:roc}
+\end{minipage}
+\end{figure}
+
+\subsection{Curva ROC y AUC}
+
+El \textbf{AUC en prueba es 0,817}, con un IC 95\% por bootstrap estratificado (10.000 remuestras, como en S2) de [0,739; 0,888]. Según los rangos de referencia (0,5 azar; 0,6--0,7 pobre; 0,7--0,8 aceptable; 0,8--0,9 bueno; $>0{,}9$ excelente), la discriminación es \textbf{buena} (Hosmer et al., 2013). Equivale a que, al tomar al azar un paciente con ERC y uno sin ERC, el modelo asigna mayor probabilidad al enfermo el 82\% de las veces (Hanley y McNeil, 1982), usando solo tres datos de consulta y ningún examen renal. El límite inferior del IC cae en el rango “aceptable”, lo que refleja la incertidumbre de evaluar con 120 pacientes. No hay sobreajuste: el AUC de entrenamiento (0,807) es prácticamente igual al de prueba. En la Figura~\ref{fig:roc}, bajar el umbral llevaría la sensibilidad a $\approx 0{,}87$, a costa de $\approx 50$\% de falsos positivos.
+
+\subsection{Desempeño en la población y sensibilidad de las decisiones}
+
+Con la sensibilidad y la especificidad de prueba, el teorema de Bayes da el VPP en los escenarios del Monte Carlo de S2. En la población general (13\% de ERC; Hill et al., 2016), el VPP cae de 0,80 a \textbf{0,26} ($\approx 4$ exámenes por caso detectado), similar a la regla “60 años o más” de S2 (0,25). Sin embargo, el modelo deja sin detectar al 21\% de los enfermos, frente al 51\% de la regla, es decir, detecta 1,6 veces más casos con un costo por caso parecido. Con controles seleccionados, el VPP real podría ser menor.
+
+Para verificar las decisiones, se compararon dos alternativas con la misma partición. La \textbf{eliminación de filas} sube el AUC a 0,864, pero porque el conjunto de prueba pierde 16 enfermos, justamente los más difíciles. Forzar \textbf{hipertensión y diabetes} con penalización L2 lleva el AUC a 0,904 y la especificidad a 0,98, pero lo que aprende es la regla “tener hipertensión o diabetes implica ERC”, que solo es cierta en esta muestra. Ambas cifras son optimistas, por lo que el modelo principal es el más honesto.
+
+% =====================================================================
+\section{Síntesis y reflexión}
+\guia{(15 pts) Expliquen cómo integraron los resultados de S1 y S2, evalúen el desempeño del modelo y reflexionen sobre posibles mejoras metodológicas de cara a la Sumativa 3.}
+
+\textbf{Integración de S1 y S2.} De S1 heredamos los datos limpios, la separación entre factores de riesgo y secuelas (que descartó a creatinina y hemoglobina pese a su alta correlación) y las tres variables con asociación significativa. S2 dio solidez a esa selección (asociaciones robustas a permutación, atípicos y jackknife) y orientó dos decisiones clave: imputar dentro del entrenamiento en lugar de eliminar enfermos, porque los faltantes no son aleatorios, y evaluar el VPP con prevalencias realistas. La recomendación de S2 de incluir hipertensión y diabetes se probó, pero la muestra no permite estimarlas por separación casi completa.
+
+\textbf{Evaluación del desempeño.} Con tres datos de rutina, el modelo logra un AUC \textbf{bueno} (0,82), sin sobreajuste, y con umbral 0,5 detecta al 79\% de los enfermos con 80\% de precisión. Glucosa y presión son significativas, y la edad pierde significancia al ajustar por ellas. Sus límites son: 21\% de enfermos no detectados, especificidad (0,67) estimada con controles seleccionados y un VPP que cae a 0,26 en la población general. Los resultados describen la capacidad de \emph{distinguir} enfermos de controles en este hospital, no el riesgo futuro.
+
+\textbf{Mejoras para la Sumativa 3.} (1) Imputación múltiple (MICE; van Buuren, 2018) o por regresión, con indicador de faltante, comparada con la eliminación de filas. (2) Regresión de Firth (Firth, 1993) o penalizada para incorporar hipertensión y diabetes, explicitando su sesgo de selección. (3) Tres modelos (dominio S1/S2, stepwise AIC/BIC y reducido) comparados con validación cruzada estratificada. (4) Un umbral elegido para lograr una sensibilidad $\geq 0{,}90$. (5) IC bootstrap de los coeficientes y revisión de la calibración. (6) La presión como variable ordinal por tramos.
+
+% =====================================================================
+\section{Bibliografía (APA 7)}
+
+\begin{list}{}{\setlength{\leftmargin}{1.5em}\setlength{\itemindent}{-1.5em}\setlength{\itemsep}{0.2em}\setlength{\parsep}{0pt}}
+\small
+\item Albert, A. y Anderson, J. A. (1984). On the existence of maximum likelihood estimates in logistic regression models. \textit{Biometrika, 71}(1), 1--10. \url{https://doi.org/10.1093/biomet/71.1.1}
+\item Burnham, K. P. y Anderson, D. R. (2002). \textit{Model selection and multimodel inference: A practical information-theoretic approach} (2.\textsuperscript{a} ed.). Springer.
+\item Firth, D. (1993). Bias reduction of maximum likelihood estimates. \textit{Biometrika, 80}(1), 27--38. \url{https://doi.org/10.1093/biomet/80.1.27}
+\item Hanley, J. A. y McNeil, B. J. (1982). The meaning and use of the area under a receiver operating characteristic (ROC) curve. \textit{Radiology, 143}(1), 29--36. \url{https://doi.org/10.1148/radiology.143.1.7063747}
+\item Hill, N. R., Fatoba, S. T., Oke, J. L., Hirst, J. A., O'Callaghan, C. A., Lasserson, D. S. y Hobbs, F. D. R. (2016). Global prevalence of chronic kidney disease: A systematic review and meta-analysis. \textit{PLOS ONE, 11}(7), e0158765. \url{https://doi.org/10.1371/journal.pone.0158765}
+\item Hosmer, D. W., Lemeshow, S. y Sturdivant, R. X. (2013). \textit{Applied logistic regression} (3.\textsuperscript{a} ed.). Wiley.
+\item Maidana, J. P. (2026). \textit{Apuntes de Estadística Computacional para la Toma de Decisiones} [Material del curso]. Universidad Andrés Bello.
+\item Pedregosa, F., Varoquaux, G., Gramfort, A., et al. (2011). Scikit-learn: Machine learning in Python. \textit{Journal of Machine Learning Research, 12}, 2825--2830.
+\item Rubini, L., Soundarapandian, P. y Eswaran, P. (2015). \textit{Chronic kidney disease} [Conjunto de datos]. UCI Machine Learning Repository. \url{https://doi.org/10.24432/C5G020}
+\item Seabold, S. y Perktold, J. (2010). statsmodels: Econometric and statistical modeling with Python. En \textit{Proceedings of the 9th Python in Science Conference} (pp. 92--96). \url{https://doi.org/10.25080/Majora-92bf1922-011}
+\item van Buuren, S. (2018). \textit{Flexible imputation of missing data} (2.\textsuperscript{a} ed.). CRC Press.
+\end{list}
+
+\end{document}

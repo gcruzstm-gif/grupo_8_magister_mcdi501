@@ -64,6 +64,9 @@ Dado que la enfermedad renal crónica (ERC) suele progresar de forma asintomáti
 │   ├── Rubrica.txt                      # Instrucciones y rúbrica de la Formativa 2
 │   ├── Formativa2_CKD_Codigo.ipynb      # Cuaderno de la Formativa 2 (regresión logística, matriz de confusión, ROC/AUC)
 │   ├── notas.md                         # Decisiones tomadas y explicación sencilla de lo implementado
+│   ├── Formativa2_CKD_Informe.tex       # Informe opcional en LaTeX (plantilla oficial del curso, 7 páginas)
+│   ├── Formativa2_CKD_Informe.pdf       # Informe compilado
+│   ├── logo_unab.png                    # Logo de la portada
 │   └── figuras/                         # Figuras guardadas automáticamente por Formativa2_CKD_Codigo.ipynb
 ├── requirements.txt                     # Dependencias con versión fija
 └── README.md
