@@ -1,0 +1,520 @@
+\documentclass[11pt,a4paper]{article}
+
+% ===================== Codificación y fuentes =====================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+% ===================== Página y utilidades ========================
+\usepackage[left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\graphicspath{{figuras/}}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{xurl}
+\usepackage{booktabs}
+\usepackage{needspace}
+
+% ===================== Etiquetas en español (sin babel) ===========
+\renewcommand{\contentsname}{Índice}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\refname}{Bibliografía}
+
+% ===================== Escala de grises (sin color) ================
+\definecolor{negro}{RGB}{0,0,0}
+\definecolor{gris}{RGB}{90,90,90}
+\definecolor{grisclaro}{RGB}{150,150,150}
+\definecolor{fillgray}{RGB}{175,175,175}
+
+% ===================== Hipervínculos (negro) =======================
+\hypersetup{colorlinks=true, linkcolor=negro, urlcolor=negro, citecolor=negro}
+
+% ===================== Estilo de títulos ===========================
+\titleformat{\section}{\large\bfseries\color{negro}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{negro}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.4em}{0.4em}
+\titlespacing*{\subsection}{0pt}{1.0em}{0.3em}
+
+% ===================== Pie de página ===============================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[L]{\footnotesize\color{gris}Magíster en Ciencia de Datos e Inteligencia Artificial}
+\fancyfoot[R]{\footnotesize\color{gris}\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% Caja de conexión con evaluaciones previas (gris, sin color):
+\newtcolorbox{conexionbox}[1][Conexión con evaluaciones anteriores]{colback=black!6,colframe=gris,
+  fonttitle=\bfseries,coltitle=white,title={#1},boxrule=0.6pt,arc=1pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,breakable}
+
+% ===================== Datos del grupo ==================
+\newcommand{\proyTitulo}{\begin{tabular}[t]{@{}l@{}}Factores de riesgo para la detección temprana\\de la Enfermedad Renal Crónica (ERC)\end{tabular}}
+\newcommand{\proyIntegrantes}{\begin{tabular}[t]{@{}l@{}}Cristopher Contreras Arlegui\\Gabriel Cruz San Martín\\Giuliano Garcés Vega\\Ana Hermosilla Paz\end{tabular}}
+\newcommand{\proyDataset}{Chronic Kidney Disease (UCI Machine Learning Repository, id 336)}
+\newcommand{\proyDocente}{Jean Paul Maidana González}
+\newcommand{\proyFecha}{12/12/2026}
+\newcommand{\proyRepo}{\url{https://github.com/gcruzstm-gif/grupo_8_magister_mcdi501}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+
+\begin{document}
+\pagenumbering{gobble}
+
+\thispagestyle{empty}
+\begin{center}
+\vspace*{1.0cm}
+\includegraphics[height=4.4cm]{logo_unab.png}\\[1.3cm]
+
+{\footnotesize\color{gris}\MakeUppercase{Magíster en Ciencia de Datos e Inteligencia Artificial}}\\[0.15cm]
+{\footnotesize\color{grisclaro}MCDI501: Estadística Computacional para la Toma de Decisiones}\\[2.0cm]
+
+{\Large\bfseries\color{negro} Evaluación Sumativa 3}\\[0.45cm]
+{\large\color{negro} Modelamiento Predictivo Integrado}\\[1.0cm]
+
+{\small\itshape\color{gris} Informe técnico grupal \textperiodcentered\ 60\,\%}
+\end{center}
+
+\vspace{1.6cm}
+
+\begin{flushleft}
+\setlength{\extrarowheight}{5pt}
+\begin{tabular}{@{}>{\bfseries\color{negro}}l l@{}}
+Título del proyecto: & \proyTitulo \\
+Integrantes:         & \proyIntegrantes \\
+Dataset:             & \proyDataset \\
+Docente:             & \proyDocente \\
+Fecha:               & \proyFecha \\
+Repositorio GitHub:  & \proyRepo \\
+\end{tabular}
+\end{flushleft}
+
+\clearpage
+\pagenumbering{arabic}
+
+\vspace{0.5em}
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{Resumen ejecutivo e introducción}
+
+\textbf{Resumen ejecutivo.} Con tres datos de una consulta y un hemograma de rutina (\textbf{presión arterial, diabetes y hemoglobina}), una regresión logística de Firth ponderada clasifica la enfermedad renal crónica (ERC) con AUC 0,97, sensibilidad 0,92 y especificidad 0,98 en 120 pacientes que no participaron en el ajuste. Con una prevalencia realista de 13\%, el modelo enviaría a examen a pacientes que en un 86\% tienen ERC (VPP), frente al 25\% de la regla ``60 años o más'' que la Sumativa 2 evaluó, y dejaría sin detectar al 8\% de los enfermos, frente al 51\%. La dirección de los tres efectos es estable en el 100\% de 2.000 remuestras bootstrap y en las tres estrategias de imputación. La magnitud de diabetes y hemoglobina, en cambio, es imprecisa por la separación entre grupos que S1 ya anticipaba.
+
+\textbf{Problema y datos.} El proyecto busca \emph{priorizar a quién solicitar exámenes renales} para detectar a tiempo la ERC, con el conjunto \textit{Chronic Kidney Disease} (Rubini et al., 2015): 400 pacientes, 250 con ERC (\texttt{ckd}) y 150 controles (\texttt{notckd}). La Sumativa 1 (S1) describió los datos y asoció la edad, la presión, la glucosa, la hipertensión y la diabetes con la ERC. La Sumativa 2 (S2) validó esas conclusiones por remuestreo y mostró que la edad sola pierde a la mitad de los enfermos. Esta Sumativa 3 (S3) construye el \textbf{modelo de detección} que S2 recomendó. Su pregunta es \emph{qué combinación de variables de rutina clasifica mejor la ERC y qué tan estable es esa clasificación}.
+
+\begin{conexionbox}
+Cada decisión de S3 se toma a partir de un resultado de S1 o S2, o de la retroalimentación de S2:
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=0.2em]
+\item Faltantes concentrados en los enfermos $\to$ imputar en vez de eliminar, sin usar el diagnóstico.
+\item Correlaciones de Spearman de S1 $\to$ predictores de la imputación.
+\item Asimetría de S1 $\to$ escala logarítmica.
+\item Separación entre grupos $\to$ regresión de Firth.
+\item VIF de S2 $\to$ un solo marcador de glóbulos rojos.
+\item Monte Carlo de S2 $\to$ evaluar el VPP con 13\% y 5\% de enfermos.
+\end{itemize}
+El cuaderno \path{sumativa3/Sumativa3_CKD_Codigo.ipynb} lee directamente los datos limpios de S1 y el reporte de resultados validados de S2. Las ocho indicaciones de la retroalimentación del profesor sobre S2 se aplican en su totalidad (Anexo~A).
+\end{conexionbox}
+
+\textbf{Diseño computacional.}
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=0.2em]
+\item Partición 70/30 estratificada por diagnóstico (280 pacientes de entrenamiento y 120 de prueba), definida \emph{antes} de imputar.
+\item Todo parámetro (imputación, estandarización, modelos, pesos) se estima solo con entrenamiento, y el conjunto de prueba se usa una sola vez, al final.
+\item Semilla 42 en cada sección, como en S1 y S2.
+\end{itemize}
+
+% =====================================================================
+\section{Manejo inteligente de datos faltantes}
+
+\subsection{Referencia al análisis de faltantes de S1}
+
+S1 mostró que solo 157 de los 400 pacientes tienen todas las variables completas y que los vacíos se concentran en los análisis de sangre (Tabla~\ref{tab:faltantes}). S2 confirmó que \textbf{no son faltantes completamente al azar (MCAR)}: en las variables con más vacíos, la proporción de faltantes es entre 8 y 11 veces mayor en los enfermos. Como la falta de datos depende del diagnóstico, el mecanismo es al menos MAR respecto de él y posiblemente MNAR, porque los pacientes más graves tienen más exámenes pendientes (Little y Rubin, 2019).
+
+\begin{table}[!htbp]
+\centering
+\caption{Faltantes por variable y grupo (S1, Figura 1b; S2, sección 5d). Hipertensión y diabetes tienen 2 faltantes cada una.}
+\label{tab:faltantes}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l rrrrrrrrrrr@{}}
+\toprule
+ & Edad & Pres. & Creat. & Urea & Gluc. & Hb & Hto & Sodio & Potasio & Leuc. & Eritr. \\
+\midrule
+Faltantes ($n$) & 9 & 12 & 18 & 19 & 44 & 52 & 71 & 88 & 90 & 106 & 131 \\
+\% en \texttt{ckd} & 3,2 & 4,0 & 5,2 & 5,2 & 15,2 & 18,4 & 26,8 & 33,2 & 34,0 & 39,6 & 49,6 \\
+\% en \texttt{notckd} & 0,7 & 1,3 & 3,3 & 4,0 & 4,0 & 4,0 & 2,7 & 3,3 & 3,3 & 4,7 & 4,7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Imputación mediante regresión lineal múltiple}
+
+\textbf{Método.} Para cada una de las 11 variables numéricas con faltantes se ajustó una regresión lineal múltiple:
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=0.2em]
+\item \textbf{Predictores:} las 3 a 5 variables con mayor $|\rho|$ de Spearman en la matriz de S1, priorizando los pares validados en S2. Por ejemplo, la hemoglobina se predice con hematocrito ($\rho = 0{,}87$), eritrocitos, creatinina, urea y sodio.
+\item \textbf{Escala:} logarítmica para las cuatro variables con asimetría mayor que 1 en S1 (glucosa, urea, creatinina y leucocitos).
+\item \textbf{Ajuste:} solo con los casos completos de \textbf{entrenamiento}.
+\item \textbf{Sin diagnóstico ni indicadores de faltante}, siguiendo la retroalimentación de S2: con 49,6\% de eritrocitos faltantes en \texttt{ckd}, el solo hecho de faltar delataría el diagnóstico y sería una filtración de información.
+\item \textbf{Regresión secuencial, no MICE:} como pidió la retroalimentación de S2, se imputa por regresión en lugar de la imputación múltiple que S2 había propuesto: una sola imputación determinista, sin varios datasets ni ruido aleatorio. Como 51 de los 52 pacientes sin hemoglobina tampoco tienen hematocrito o eritrocitos, se parte de la mediana y se repite la predicción por regresión hasta que los valores dejan de cambiar (28 rondas).
+\item \textbf{Ajustes finales:} los valores se acotan al rango observado y la presión se redondea a múltiplos de 10.
+\end{itemize}
+En total se imputaron \textbf{640 valores} (452 en entrenamiento y 188 en prueba).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_imputacion.png}
+\caption{Diagnóstico de la imputación. (a) y (b): residuos frente a valores ajustados para un modelo de ajuste alto (hemoglobina) y uno moderado (sodio). (c): hemoglobina observada, imputada por regresión y valor único de la imputación simple.}
+\label{fig:imput}
+\end{figure}
+
+\textbf{Supuestos y desempeño.}
+\begin{itemize}[leftmargin=1.2em,itemsep=0.1em,topsep=0.2em]
+\item \textbf{Ajuste alto} ($R^2$ en entrenamiento / prueba): hemoglobina (0,81 / 0,83), hematocrito (0,83 / 0,80), creatinina (0,74 / 0,77), eritrocitos (0,72 / 0,54) y urea (0,61 / 0,63). En todas, salvo eritrocitos, el $R^2$ de prueba es parecido al de entrenamiento, así que no hay sobreajuste.
+\item \textbf{Ajuste bajo:} potasio (0,05), leucocitos (0,04), edad (0,11), presión (0,16) y glucosa (0,17). Ya en S1 estas variables no tenían correlaciones fuertes, y para ellas la regresión imputa casi la media condicional.
+\item \textbf{Residuos:} Breusch-Pagan (Breusch y Pagan, 1979) rechaza la homocedasticidad en 4 variables, y en el límite en hemoglobina ($p = 0{,}045$; Figura~\ref{fig:imput}a). Shapiro rechaza la normalidad en 6. Estas violaciones no sesgan la media condicional, que es lo único que se imputa, pero invalidarían intervalos de predicción, que no se usan.
+\item \textbf{Limitación:} cada valor imputado cae sobre la recta de regresión. La DE de los imputados es entre 16\% (leucocitos) y 80\% (hematocrito) de la DE observada: la imputación determinista \textbf{subestima la varianza}.
+\end{itemize}
+
+\subsection{Comparación de estrategias de imputación}
+
+\begin{table}[!htbp]
+\centering
+\caption{Comparación de las tres estrategias. $|\Delta\rho|$: diferencia absoluta con las 55 correlaciones de Spearman de S1 (casos disponibles).}
+\label{tab:estrategias}
+\footnotesize
+\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+Estrategia & $n$ & \% \texttt{ckd} & DE hemoglobina & $\rho$ Hb--Hto & $|\Delta\rho|$ medio / máximo \\
+\midrule
+Referencia S1 (casos disponibles) & 400 & 62,5 & 2,91 & 0,868 & -- \\
+Eliminación (casos completos)     & 212 & 40,6 & 2,90 & 0,770 & 0,040 / 0,130 \\
+Imputación simple (mediana / moda) & 400 & 62,5 & 2,72 & 0,874 & 0,034 / 0,132 \\
+Imputación por regresión          & 400 & 62,5 & 2,83 & 0,901 & \textbf{0,032 / 0,098} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_estrategias.png}
+\caption{(a) Tamaño y composición de cada dataset. (b) Correlaciones de cada dataset frente a las de S1: sobre la diagonal se preservan.}
+\label{fig:estrategias}
+\end{figure}
+
+\textbf{Comparación} (Tabla~\ref{tab:estrategias} y Figura~\ref{fig:estrategias}).
+\begin{itemize}[leftmargin=1.2em,itemsep=0.1em,topsep=0.2em]
+\item \textbf{Eliminación:} descarta 164 de los 250 enfermos y solo 24 de los 150 sanos. Cambia la población (de 62,5\% a 40,6\% de enfermos), excluye justamente a los pacientes más graves y reduce el entrenamiento a la mitad.
+\item \textbf{Imputación simple:} conserva a todos, pero reduce la dispersión y pone a los 52 pacientes sin hemoglobina en 12,6~g/dl, justo en la zona de separación entre grupos que S1 encontró cerca de 13~g/dl (Figura~\ref{fig:imput}c).
+\item \textbf{Imputación por regresión:} conserva la composición, la dispersión y las correlaciones de S1 (la menor diferencia media y máxima). Su costo es reforzar las correlaciones que usó para imputar (hemoglobina--hematocrito sube de 0,87 a 0,90).
+\end{itemize}
+\textbf{Decisión:} el dataset principal usa la imputación por regresión. Las otras dos estrategias se usan como análisis de sensibilidad (sección~4).
+
+% =====================================================================
+\needspace{8\baselineskip}
+\section{Clasificación mediante regresión logística}
+
+\subsection{Preparación de datos informada por S1}
+
+\textbf{Variables candidatas (9).} Los factores de una consulta de rutina que S1 asoció con la ERC (edad, presión, glucosa, hipertensión y diabetes) y los análisis de sangre generales (hemoglobina, sodio, potasio y leucocitos).
+
+\textbf{Exclusiones justificadas.}
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=0.2em]
+\item \textbf{Creatinina y urea:} son el examen renal que se quiere priorizar, así que incluirlas haría el modelo circular.
+\item \textbf{Albúmina en orina:} los 155 pacientes con albúmina mayor que 0 son todos \texttt{ckd}. Es una separación completa y, además, un examen renal.
+\item \textbf{Hematocrito y eritrocitos:} el VIF de S2 era cercano a 5, y la correlación entre hemoglobina y hematocrito es $r = 0{,}895$. Se conserva solo la hemoglobina, que tiene menos faltantes.
+\end{itemize}
+
+\textbf{Atípicos de S1.} Se conservan: S1 concluyó que no son errores, sino pacientes con la función renal comprometida. Su influencia se controla con el logaritmo de la glucosa y los leucocitos, con la estandarización (media y DE de entrenamiento) y con un análisis de sensibilidad sin las observaciones influyentes (sección~3.4). Con la estandarización, cada odds ratio (OR) continua se lee \emph{por una desviación estándar}: 14,3~mmHg de presión o 2,9~g/dl de hemoglobina. Hipertensión y diabetes se codifican 1 = sí.
+
+\textbf{Pesos de clase.} Siguiendo la retroalimentación de S2, cada paciente se pondera por $n/(2\,n_{\text{clase}})$: 1,33 para \texttt{notckd} y 0,8 para \texttt{ckd}. Así las dos clases pesan lo mismo y el umbral de 0,5 no favorece a la clase mayoritaria.
+
+\textbf{Separación y regresión de Firth.} En S1 ningún paciente sano tiene hipertensión, diabetes, presión mayor que 80~mmHg, hemoglobina menor que 13~g/dl ni albúmina en orina. Por eso la máxima verosimilitud clásica \textbf{no converge}: los coeficientes de hipertensión y diabetes llegan a 26, con errores estándar mayores que 52.000. Se usa la regresión logística penalizada de \textbf{Firth} (Firth, 1993; Heinze y Schemper, 2002), en su versión ponderada, que maximiza $\ell_w(\beta) + \tfrac12\log|X^\top W V X|$ y entrega estimaciones finitas aun con separación. Converge en 12 iteraciones. La inferencia usa errores estándar de Wald y la razón de verosimilitud penalizada.
+
+\subsection{Selección de variables informada por S1 y S2}
+
+Se construyeron tres modelos, siguiendo la retroalimentación de S2 (Tabla~\ref{tab:modelos}):
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=0.2em]
+\item \textbf{M1:} los cinco factores que S1 asoció y S2 validó.
+\item \textbf{M2:} selección \emph{stepwise} bidireccional según AIC, desde el modelo nulo. Coincide con el mínimo AIC de los $2^9-1 = 511$ subconjuntos posibles.
+\item \textbf{M3 (reducido):} el subconjunto de mínimo BIC, que penaliza cada variable con $\ln n = 5{,}6$ puntos en vez de 2.
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\caption{Coeficientes de Firth ponderados: OR con IC 95\% de Wald (por 1 DE o por tener la condición). En negrita, $p < 0{,}05$.}
+\label{tab:modelos}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+Variable & M1 (factores S1/S2) & M2 (stepwise AIC) & M3 (reducido, BIC) \\
+\midrule
+Hemoglobina   & --                          & \textbf{0,012 [0,002; 0,067]} & \textbf{0,006 [0,001; 0,033]} \\
+Presión       & \textbf{2,94 [1,64; 5,27]}  & \textbf{3,64 [1,61; 8,22]}    & \textbf{4,41 [1,94; 10,0]} \\
+Diabetes      & \textbf{105 [5,2; 2.153]}   & \textbf{71 [1,5; 3.324]}      & \textbf{552 [13; 23.202]} \\
+Hipertensión  & \textbf{179 [10; 3.089]}    & 15,4 [0,71; 331]              & -- \\
+Edad          & 0,76 [0,52; 1,11]           & 0,75 [0,42; 1,33]             & -- \\
+log Glucosa   & 1,71 [0,91; 3,21]           & 1,36 [0,61; 3,03]             & -- \\
+Sodio, log leucocitos & --                  & 0,78; 1,28 (ambas $p > 0{,}4$) & -- \\
+\midrule
+AIC / BIC     & 171,3 / 193,1               & \textbf{78,2} / 110,9         & 84,3 / \textbf{98,8} \\
+AUC en validación cruzada (5) & 0,917 $\pm$ 0,010 & 0,979 $\pm$ 0,024     & \textbf{0,984 $\pm$ 0,018} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Cómo informaron S1 y S2 la selección.}
+\begin{itemize}[leftmargin=1.2em,itemsep=0.1em,topsep=0.2em]
+\item En M1, la \textbf{edad} y la \textbf{glucosa} no son significativas una vez que se ajusta por hipertensión y diabetes. Esto es coherente con S2, donde su correlación con la creatinina desaparecía dentro de cada grupo.
+\item El \emph{stepwise} incorpora primero la \textbf{hemoglobina}, que baja el AIC de 385,9 a 132,4. Esta variable no estaba en la hipótesis de S1, pero S1 ya mostraba la anemia como el rasgo que mejor separaba los grupos.
+\item Al entrar la presión medida, la \textbf{hipertensión} deja de ser significativa (M2: $p = 0{,}08$). El diagnóstico agrega poca información a la medición.
+\end{itemize}
+
+\textbf{Interpretación de M3, el modelo final:}
+\begin{itemize}[leftmargin=1.2em,itemsep=0.1em,topsep=0.2em]
+\item \textbf{Hemoglobina:} cada 2,9~g/dl más reducen las odds de ERC en más de 99\%, con las demás variables constantes. Como la anemia es \emph{consecuencia} de la ERC, el modelo \textbf{detecta} la enfermedad, pero no la explica.
+\item \textbf{Presión:} cada 14,3~mmHg más multiplican las odds por 4,4.
+\item \textbf{Diabetes:} multiplica las odds por un factor muy grande (OR de 552), con un IC que abarca tres órdenes de magnitud, porque ningún sano es diabético.
+\item \textbf{Constante:} no estima el riesgo poblacional, por el diseño de casos y controles (62,5\% de enfermos) y la ponderación. Las OR sí son válidas en este diseño, pero para predecir probabilidades en la población la constante debe recalibrarse con la prevalencia real (King y Zeng, 2001).
+\end{itemize}
+
+\textbf{Elección del modelo final, solo con entrenamiento.} M3 tiene el mejor AUC en validación cruzada estratificada de 5 particiones, el menor BIC y solo 3 variables. M2 mejora el AIC en 6 puntos, pero con 5 variables más y ninguna significativa. Con la regla de 1 error estándar, se elige \textbf{M3}.
+
+\subsection{Evaluación de estabilidad mediante bootstrap}
+
+Como en S2, se remuestreó con reemplazo, de forma \textbf{estratificada por diagnóstico}, el conjunto de entrenamiento. Cada una de las $B = 2.000$ remuestras reajustó el modelo M3 con Firth ponderado (Efron y Tibshirani, 1993; Maidana, 2026).
+
+\begin{table}[!htbp]
+\centering
+\caption{IC 95\% de Wald (Firth) e IC bootstrap percentil del modelo final. Ancho: razón entre el ancho del IC bootstrap y el de Wald (escala logit). \% signo: remuestras con el mismo signo. La magnitud de diabetes y hemoglobina es imprecisa.}
+\label{tab:boot}
+\footnotesize
+\begin{tabular}{@{}l r l l r r l@{}}
+\toprule
+Variable & OR & IC Wald & IC bootstrap & Ancho & \% signo & Estado \\
+\midrule
+Presión     & 4,41   & [1,94; 10,04]    & [2,31; 12,16]   & 1,01 & 100 & Estable \\
+Diabetes    & 552    & [13,1; 23.202]   & [42,6; 9.020]   & 0,72 & 100 & Signo estable \\
+Hemoglobina & 0,0055 & [0,0009; 0,033]  & [0,0002; 0,021] & 1,30 & 100 & Signo estable, cola larga \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{fig_bootstrap_or.png}
+\caption{(a) OR de M3 con IC 95\% de Wald (gris) y bootstrap (color), en escala logarítmica. (b) Distribución bootstrap del coeficiente de hemoglobina frente a la normal que supone Wald.}
+\label{fig:boot}
+\end{figure}
+
+\textbf{Resultados} (Tabla~\ref{tab:boot} y Figura~\ref{fig:boot}).
+\begin{itemize}[leftmargin=1.2em,itemsep=0.1em,topsep=0.2em]
+\item \textbf{Ningún parámetro es inestable en signo}: los tres conservan su dirección en el 100\% de las remuestras.
+\item \textbf{Presión:} es el parámetro más estable. Los dos IC tienen el mismo ancho.
+\item \textbf{Hemoglobina:} su distribución bootstrap tiene una \textbf{cola izquierda larga}. En algunas remuestras la separación es casi perfecta y el coeficiente se dispara. El IC de Wald, que supone normalidad, es 30\% más angosto y subestima esa incertidumbre.
+\item \textbf{Diabetes:} el bootstrap acota mejor el límite inferior, pero ambos IC abarcan varios órdenes de magnitud.
+\item \textbf{Comparación con S1 y S2:} los parámetros que S1 y S2 estimaron con muestras grandes y sin separación (presión) son estables; los afectados por la separación (diabetes, hemoglobina) tienen magnitudes no confiables. Deben comunicarse como ``efecto muy grande'', no como un número.
+\end{itemize}
+
+\subsection{Diagnóstico de supuestos}
+
+\begin{itemize}[leftmargin=1.2em,itemsep=0.1em,topsep=0.2em]
+\item \textbf{Multicolinealidad:} los VIF del modelo final son 1,09 (presión), 1,27 (diabetes) y 1,30 (hemoglobina). Si se incluyeran los tres marcadores de glóbulos rojos, volverían a 5,00, 5,19 y 3,41, como en S2. Esto confirma la decisión de usar uno solo.
+\item \textbf{Linealidad en el logit (Box y Tidwell, 1962; Hosmer et al., 2013):} se cumple para la presión ($p = 0{,}50$), pero no para la hemoglobina ($p < 0{,}001$). La caída del riesgo se acentúa sobre los 13~g/dl, donde S1 vio que casi solo hay sanos. Para clasificar no es grave, pero la OR por DE es un promedio, y una versión futura podría usar un \emph{spline}.
+\item \textbf{Residuos:} 3 de 280 pacientes tienen residuo de Pearson mayor que 3 en valor absoluto. Son enfermos sin diabetes, con presión de 70 y hemoglobina normal (por ejemplo, la fila 116, con $P(\texttt{ckd}) = 0{,}004$): los enfermos que los análisis de rutina no detectan.
+\item \textbf{Observaciones influyentes:} 14 pacientes tienen distancia de Cook mayor que $4/n$. Sin ellos, los coeficientes crecen (la separación se vuelve más perfecta), pero los signos y el AUC de prueba se mantienen (0,970). Las filas 148 y 6, que S2 marcó como influyentes, cambian los coeficientes en menos de 0,09.
+\end{itemize}
+
+\subsection{Evaluación de desempeño predictivo}
+
+\begin{table}[!htbp]
+\centering
+\caption{Desempeño en prueba (120 pacientes; umbral 0,5) y matrices de confusión [VN, FP; FN, VP] en entrenamiento y prueba.}
+\label{tab:desempeno}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l r r r r r r l l@{}}
+\toprule
+Modelo & AUC & Accuracy & Precisión & Recall & Especif. & F1 & Conf. entren. & Conf. prueba \\
+\midrule
+M1 (factores S1/S2) & 0,893 & 0,833 & 1,000 & 0,733 & 1,000 & 0,846 & [105, 0; 39, 136] & [45, 0; 20, 55] \\
+M2 (stepwise AIC)   & \textbf{0,977} & 0,925 & 0,985 & 0,893 & 0,978 & 0,937 & [104, 1; 12, 163] & [44, 1; 8, 67] \\
+M3 (reducido, BIC)  & 0,969 & \textbf{0,942} & 0,986 & \textbf{0,920} & 0,978 & \textbf{0,952} & [103, 2; 14, 161] & [44, 1; 6, 69] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_desempeno.png}
+\caption{(a) Curvas ROC de los tres modelos en prueba. (b) y (c) Matrices de confusión de M3 en entrenamiento y prueba.}
+\label{fig:desempeno}
+\end{figure}
+
+\textbf{Resultados} (Tabla~\ref{tab:desempeno} y Figura~\ref{fig:desempeno}).
+\begin{itemize}[leftmargin=1.2em,itemsep=0.1em,topsep=0.2em]
+\item \textbf{M3} se equivoca en 7 de 120 pacientes: 6 enfermos no detectados y 1 sano derivado. Su accuracy es casi igual en entrenamiento y en prueba (caída de 0,001), así que no está sobreajustado.
+\item \textbf{M2} tiene un AUC apenas mayor, pero detecta 2 enfermos menos y su accuracy cae 2,9 puntos entre entrenamiento y prueba, la señal de sobreajuste esperable con 8 variables.
+\item \textbf{M1}, basado solo en antecedentes, no tiene falsos positivos, pero pierde a 20 de 75 enfermos.
+\end{itemize}
+En tamizaje el error más costoso es el falso negativo, por lo que el recall decide junto con el AUC. Esto confirma la elección de \textbf{M3}, hecha antes con validación cruzada.
+
+\textbf{Traducción a la decisión (prevalencias realistas).} La sensibilidad (0,92) y la especificidad (0,98) no dependen de la proporción de enfermos, pero el VPP sí. S2 mostró que el VPP de la regla ``60 años o más'' cae de 79\% en la muestra a 25\% con 13\% de enfermos (Hill et al., 2016).
+\begin{itemize}[leftmargin=1.2em,itemsep=0.1em,topsep=0.2em]
+\item \textbf{Con 13\% de enfermos:} el VPP de M3 es 0,86, frente a 0,25 de la regla de edad. Se necesitan 1,2 exámenes por caso detectado, frente a 4,0.
+\item \textbf{Con 5\% de enfermos:} el VPP es 0,69, frente a 0,10.
+\item \textbf{Cautela:} la especificidad se estimó con solo 45 sanos (IC de Wilson de 0,88 a 1,00; Wilson, 1927). Con los límites inferiores de ambos IC, el VPP con 13\% de enfermos bajaría a 0,52, que aun así duplica el de la regla de edad.
+\end{itemize}
+
+% =====================================================================
+\section{Análisis comparativo del impacto de la imputación}
+
+Se reajustó M3 con los tres datasets, con la misma semilla y la misma estratificación. Para el dataset de eliminación hubo que hacer una nueva partición, porque es otra muestra.
+
+\begin{table}[!htbp]
+\centering
+\caption{Modelo final (M3) según la estrategia de imputación: OR con IC 95\% de Wald y desempeño en prueba.}
+\label{tab:impacto}
+\footnotesize
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+ & Eliminación & Imputación simple & Imputación por regresión \\
+\midrule
+Entrenamiento / prueba ($n$) & 148 / 64 & 280 / 120 & 280 / 120 \\
+\% de enfermos & 40,6 & 62,5 & 62,5 \\
+OR presión & 4,33 [1,15; 16,3] & 3,15 [1,31; 7,56] & 4,41 [1,94; 10,0] \\
+OR diabetes & 123 [4,8; 3.115] & 1.680 [29; 96.378] & 552 [13; 23.202] \\
+OR hemoglobina & 0,026 [0,005; 0,14] & 0,002 [0,0002; 0,017] & 0,006 [0,0009; 0,033] \\
+AUC / accuracy en prueba & 0,997 / 0,984 & 0,972 / 0,925 & 0,969 / 0,942 \\
+Especificidad en prueba & 1,000 & 0,933 & 0,978 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{fig_impacto_imputacion.png}
+\caption{Coeficientes de M3 con IC 95\% en los tres datasets.}
+\label{fig:impacto}
+\end{figure}
+
+\textbf{¿Cambia la estrategia las conclusiones?} En lo cualitativo, \textbf{no}: en los tres datasets la presión y la diabetes aumentan el riesgo, la hemoglobina lo reduce, y todos los IC excluyen el 1 (Tabla~\ref{tab:impacto} y Figura~\ref{fig:impacto}). En las \textbf{magnitudes, sí}:
+\begin{itemize}[leftmargin=1.2em,itemsep=0.1em,topsep=0.2em]
+\item \textbf{Eliminación:} da OR más moderadas y los IC más anchos (la de presión va de 1,15 a 16,3), por tener la mitad de datos. Su AUC de 0,997 no es comparable: se mide en 64 pacientes de otra población, sin los enfermos más graves. Es la estrategia más optimista y la menos representativa.
+\item \textbf{Imputación simple:} infla la OR de diabetes (1.680) y el efecto de la hemoglobina. Los enfermos sin hemoglobina reciben 12,6~g/dl, bajo el umbral de 13, lo que exagera la separación. También tiene la menor especificidad (0,933).
+\item \textbf{Imputación por regresión:} queda en un punto intermedio, con el IC de presión más estrecho y la mejor accuracy y especificidad entre los dos datasets comparables.
+\end{itemize}
+
+\textbf{Recomendaciones.}
+\begin{enumerate}[leftmargin=1.4em,itemsep=0pt,topsep=0.2em]
+\item Imputar por regresión con parámetros de entrenamiento, sin el diagnóstico ni indicadores de faltante.
+\item Reportar siempre el análisis de sensibilidad con las otras estrategias.
+\item Comunicar las OR como direcciones y órdenes de magnitud.
+\item Para corregir el encogimiento de la varianza sin dejar la imputación por regresión, sumar a cada predicción un residuo aleatorio del modelo (regresión estocástica).
+\end{enumerate}
+
+% =====================================================================
+\section{Discusión y conclusiones integradas}
+
+\begin{table}[!htbp]
+\centering
+\caption{Progresión S1 $\to$ S2 $\to$ S3: cómo cada hallazgo informó la etapa siguiente.}
+\label{tab:progresion}
+\footnotesize
+\begin{tabular}{@{}p{0.27\textwidth} p{0.33\textwidth} p{0.32\textwidth}@{}}
+\toprule
+S1 (descripción e inferencia clásica) & S2 (validación por remuestreo) & S3 (modelo predictivo) \\
+\midrule
+243 pacientes con algún faltante, concentrados en análisis de sangre & Faltantes de 15\% a 50\% en \texttt{ckd} frente a menos de 5\% en \texttt{notckd} & Imputación por regresión sin diagnóstico; tres estrategias comparadas \\
+Correlaciones de Spearman entre los análisis de laboratorio & IC bootstrap y VIF del bloque de glóbulos rojos & Predictores de imputación; un solo marcador (VIF $< 1{,}3$) \\
+Ningún sano con hipertensión, diabetes, presión mayor que 80 ni hemoglobina menor que 13 & OR de 60+ robusta; diferencias entre grupos estables & Separación: Firth; magnitudes imprecisas en el bootstrap \\
+Edad y glucosa asociadas a la ERC & Su relación con la función renal desaparece dentro de cada grupo & No significativas en M1; fuera del modelo final \\
+Regla de los 60 años (OR = 3,35) & VPP de 25\% con 13\% de enfermos; pierde al 51\% & Modelo: VPP de 86\%; pierde al 8\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Respuesta a la pregunta del proyecto.} La combinación de \textbf{presión arterial, diabetes y hemoglobina} es la que mejor clasifica la ERC entre las variables de rutina (AUC 0,97 en prueba). La clasificación es estable en dirección frente al remuestreo, la estrategia de imputación y las observaciones influyentes. S1 propuso los factores de riesgo, S2 mostró que por separado no bastaban para tamizar, y S3 los combinó con un análisis de sangre general: la variable decisiva (hemoglobina) surgió de la selección guiada por los datos, no de la hipótesis inicial.
+
+\textbf{Recomendación para la decisión.} Solicitar el examen renal (creatinina y albúmina en orina) a los pacientes con $P(\texttt{ckd}) \geq 0{,}5$ según el modelo, en lugar de usar la regla de edad. Con 13\% de enfermos, esto reduce los exámenes por caso detectado de 4,0 a 1,2 y los enfermos no detectados de 51\% a 8\%.
+
+\textbf{Limitaciones.}
+\begin{enumerate}[leftmargin=1.4em,itemsep=0pt,topsep=0.2em]
+\item El dataset tiene 400 pacientes de un solo origen, con 62,5\% de enfermos fijado por diseño. La sensibilidad y la especificidad deben validarse en una cohorte real, y la constante debe recalibrarse.
+\item Los faltantes dependen del diagnóstico. Ninguna imputación que no lo use, como corresponde para evitar filtración, puede corregir ese sesgo del todo, y la versión determinista subestima la varianza.
+\item La hemoglobina es consecuencia de la ERC y no es lineal en el logit: el modelo detecta la enfermedad, pero no la explica.
+\item Seis enfermos de prueba sin diabetes, con presión normal y sin anemia no fueron detectados. Para ellos el examen de orina sigue siendo necesario.
+\end{enumerate}
+
+% =====================================================================
+\section{Presentación del proyecto}
+
+La presentación (10 minutos) se entregará por separado y seguirá la estructura de este informe.
+
+% =====================================================================
+\section{Bibliografía (APA 7)}
+
+\begin{list}{}{\setlength{\leftmargin}{1.5em}\setlength{\itemindent}{-1.5em}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\setlength{\topsep}{0pt}}
+\footnotesize
+\item Box, G. E. P. y Tidwell, P. W. (1962). Transformation of the independent variables. \textit{Technometrics, 4}(4), 531--550. \url{https://doi.org/10.1080/00401706.1962.10490038}
+\item Breusch, T. S. y Pagan, A. R. (1979). A simple test for heteroscedasticity and random coefficient variation. \textit{Econometrica, 47}(5), 1287--1294. \url{https://doi.org/10.2307/1911963}
+\item Efron, B. y Tibshirani, R. J. (1993). \textit{An introduction to the bootstrap}. Chapman \& Hall/CRC.
+\item Firth, D. (1993). Bias reduction of maximum likelihood estimates. \textit{Biometrika, 80}(1), 27--38. \url{https://doi.org/10.1093/biomet/80.1.27}
+\item Heinze, G. y Schemper, M. (2002). A solution to the problem of separation in logistic regression. \textit{Statistics in Medicine, 21}(16), 2409--2419. \url{https://doi.org/10.1002/sim.1047}
+\item Hill, N. R., Fatoba, S. T., Oke, J. L., Hirst, J. A., O'Callaghan, C. A., Lasserson, D. S. y Hobbs, F. D. R. (2016). Global prevalence of chronic kidney disease: A systematic review and meta-analysis. \textit{PLOS ONE, 11}(7), e0158765. \url{https://doi.org/10.1371/journal.pone.0158765}
+\item Hosmer, D. W., Lemeshow, S. y Sturdivant, R. X. (2013). \textit{Applied logistic regression} (3.\textsuperscript{a} ed.). Wiley.
+\item King, G. y Zeng, L. (2001). Logistic regression in rare events data. \textit{Political Analysis, 9}(2), 137--163. \url{https://doi.org/10.1093/oxfordjournals.pan.a004868}
+\item Little, R. J. A. y Rubin, D. B. (2019). \textit{Statistical analysis with missing data} (3.\textsuperscript{a} ed.). Wiley.
+\item Maidana, J. P. (2026). \textit{Apuntes de Estadística Computacional para la Toma de Decisiones} [Material del curso]. Universidad Andrés Bello.
+\item Pedregosa, F., Varoquaux, G., Gramfort, A., et al. (2011). Scikit-learn: Machine learning in Python. \textit{Journal of Machine Learning Research, 12}, 2825--2830.
+\item Rubini, L., Soundarapandian, P. y Eswaran, P. (2015). \textit{Chronic kidney disease} [Conjunto de datos]. UCI Machine Learning Repository. \url{https://doi.org/10.24432/C5G020}
+\item Seabold, S. y Perktold, J. (2010). Statsmodels: Econometric and statistical modeling with Python. En S. van der Walt y J. Millman (Eds.), \textit{Proceedings of the 9th Python in Science Conference} (pp. 92--96). \url{https://doi.org/10.25080/Majora-92bf1922-011}
+\item Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. \textit{Journal of the American Statistical Association, 22}(158), 209--212. \url{https://doi.org/10.1080/01621459.1927.10502953}
+\end{list}
+
+% =====================================================================
+\clearpage
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\titleformat{\section}{\large\bfseries\color{negro}}{Anexo \thesection.}{0.5em}{}
+
+\section{Retroalimentación del profesor sobre S2 y su aplicación en S3}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}p{0.02\textwidth} p{0.36\textwidth} p{0.54\textwidth}@{}}
+\toprule
+\# & Indicación del profesor & Aplicación en S3 (sección del informe) \\
+\midrule
+1 & Partición 70/30 estratificada por diagnóstico & Definida antes de imputar: 280 / 120 pacientes, 62,5\% de \texttt{ckd} en ambas (secc.~1) \\
+2 & Tres regresiones logísticas: factores validados, \emph{stepwise} según AIC y una reducida & M1 (edad, presión, glucosa, hipertensión, diabetes), M2 (\emph{stepwise} AIC) y M3 (reducido por BIC) (secc.~3.2) \\
+3 & Hemoglobina y hematocrito ($r = 0{,}895$) no deben entrar juntas & Solo hemoglobina; VIF del modelo final menor que 1,3 (secc.~3.1 y 3.4) \\
+4 & Imputar por regresión, como pide el curso, en vez de MICE & Una sola imputación determinista por regresión lineal múltiple (secc.~2.2) \\
+5 & Sin usar el diagnóstico ni indicadores de faltante (filtración) & Los predictores de la imputación son solo variables clínicas (secc.~2.2) \\
+6 & Separación completa: los 155 pacientes con albúmina en orina son \texttt{ckd} & Albúmina excluida; separación tratada con regresión de Firth (secc.~3.1) \\
+7 & Ponderar las clases (peso cercano a 1,33 para \texttt{notckd}) & Pesos $n/(2\,n_{\text{clase}})$: 1,33 (\texttt{notckd}) y 0,8 (\texttt{ckd}) en todos los ajustes (secc.~3.1) \\
+8 & Leer el VPP con prevalencias realistas & VPP con 13\% y 5\% de enfermos frente a la regla de 60 años (secc.~3.5) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Dos recomendaciones del reporte de S2 se \textbf{reemplazaron} por esta retroalimentación: la imputación múltiple (MICE) y los indicadores de faltante.
+
+\section{Notebook y repositorio GitHub}
+
+El análisis completo está en el cuaderno \path{sumativa3/Sumativa3_CKD_Codigo.ipynb} del repositorio \url{https://github.com/gcruzstm-gif/grupo_8_magister_mcdi501}. El cuaderno:
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=0.2em]
+\item sigue el orden de este informe y genera todas sus cifras y figuras (en \path{sumativa3/figuras/});
+\item lee los datos limpios de S1 (\path{data/processed/ckd_limpio.csv}) y el reporte de S2 (\path{sumativa2/resultados_validados.csv});
+\item implementa la regresión de Firth ponderada con NumPy y SciPy, y usa \texttt{statsmodels} y \texttt{scikit-learn} para las regresiones de imputación, el VIF, la partición y las métricas (Seabold y Perktold, 2010; Pedregosa et al., 2011);
+\item es reproducible con semilla 42 y las versiones de \path{requirements.txt}.
+\end{itemize}
+
+\end{document}
