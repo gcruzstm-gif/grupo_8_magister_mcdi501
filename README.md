@@ -60,6 +60,11 @@ Dado que la enfermedad renal crónica (ERC) suele progresar de forma asintomáti
 │   ├── resultados_validados.md          # Mismo reporte en formato legible, con recomendaciones para S3
 │   ├── logo_unab.png                    # Logo de la portada (archivo fijo, no se regenera)
 │   └── figuras/                         # Figuras del informe, guardadas automáticamente por Sumativa2_CKD_Codigo.ipynb
+├── formativa2/
+│   ├── Rubrica.txt                      # Instrucciones y rúbrica de la Formativa 2
+│   ├── Formativa2_CKD_Codigo.ipynb      # Cuaderno de la Formativa 2 (regresión logística, matriz de confusión, ROC/AUC)
+│   ├── notas.md                         # Decisiones tomadas y explicación sencilla de lo implementado
+│   └── figuras/                         # Figuras guardadas automáticamente por Formativa2_CKD_Codigo.ipynb
 ├── requirements.txt                     # Dependencias con versión fija
 └── README.md
 ```
@@ -165,3 +170,12 @@ El cuaderno `sumativa2/Sumativa2_CKD_Codigo.ipynb` valida los resultados de la S
 6. **Insumos para S3 (faltantes y colinealidad):** los faltantes se concentran en los enfermos (15% a 50% en `ckd` frente a menos de 5% en `notckd`), por lo que no son aleatorios. El VIF preliminar de hemoglobina (5.04) y hematocrito (4.96) está en el límite de 5.
 
 El **reporte de resultados validados** para la Sumativa 3 está en [`sumativa2/resultados_validados.md`](sumativa2/resultados_validados.md) y, en formato tabular, en `resultados_validados.csv`. Ambos los genera la sección 6 del cuaderno. Incluyen los parámetros robustos (con proporciones y OR), las pruebas validadas, las correlaciones estables, la simulación y su análisis de sensibilidad, los faltantes y el VIF, las observaciones influyentes y las recomendaciones metodológicas.
+
+## Formativa 2: modelamiento predictivo
+
+El cuaderno `formativa2/Formativa2_CKD_Codigo.ipynb` ajusta una regresión logística con tres factores de riesgo de una consulta de rutina (edad, presión arterial y glucosa), seleccionados con los resultados de S1 y S2 (leídos de `sumativa2/resultados_validados.csv`). Requiere `statsmodels` (`pip install -r requirements.txt`).
+
+* **Preparación:** partición estratificada 70/30 (`SEED = 42`), imputación por la mediana del entrenamiento y estandarización ajustada con el entrenamiento.
+* **Exclusiones:** hipertensión y diabetes producen separación casi completa (ningún control las tiene), y creatinina, urea y hemoglobina son secuelas de la ERC.
+* **Resultados en prueba:** AUC = 0,817 (IC 95% bootstrap [0,74; 0,89]); accuracy 0,74, precision 0,80, recall 0,79, F1 0,79 y especificidad 0,67. La glucosa (OR = 3,5 por 50 mg/dl) y la presión (OR = 1,9 por 10 mmHg) son significativas, y la edad no lo es al ajustar por ellas (p = 0,069). Los VIF están cerca de 1.
+* Las decisiones y su justificación están explicadas en [`formativa2/notas.md`](formativa2/notas.md).
