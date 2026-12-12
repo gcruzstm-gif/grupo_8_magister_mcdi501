@@ -13,7 +13,7 @@
 
 ## Descripción y Contexto
 
-Este proyecto contiene el código reproducible y los informes técnicos de la Evaluación Formativa 1, la Evaluación Sumativa 1 y la Evaluación Sumativa 2 (validación, simulación y remuestreo de los resultados de la Sumativa 1). El estudio analiza **400 pacientes** de un hospital en la India con **24 mediciones clínicas** (exámenes de sangre, análisis de orina y antecedentes médicos) junto con su diagnóstico final (`ckd` o `notckd`).
+Este proyecto contiene el código reproducible y los informes técnicos de la Evaluación Formativa 1, la Evaluación Sumativa 1, la Evaluación Sumativa 2 (validación, simulación y remuestreo de los resultados de la Sumativa 1) y la Evaluación Sumativa 3 (modelo predictivo integrado con regresión logística). El estudio analiza **400 pacientes** de un hospital en la India con **24 mediciones clínicas** (exámenes de sangre, análisis de orina y antecedentes médicos) junto con su diagnóstico final (`ckd` o `notckd`).
 
 ### Problema de decisión
 
@@ -60,6 +60,12 @@ Dado que la enfermedad renal crónica (ERC) suele progresar de forma asintomáti
 │   ├── resultados_validados.md          # Mismo reporte en formato legible, con recomendaciones para S3
 │   ├── logo_unab.png                    # Logo de la portada (archivo fijo, no se regenera)
 │   └── figuras/                         # Figuras del informe, guardadas automáticamente por Sumativa2_CKD_Codigo.ipynb
+├── sumativa3/
+│   ├── Sumativa3_CKD_Codigo.ipynb       # Cuaderno de la Sumativa 3 (imputación por regresión, regresión logística de Firth, bootstrap y diagnóstico)
+│   ├── Sumativa3_CKD_Informe.tex        # Informe final integrado en LaTeX (máximo 10 páginas)
+│   ├── Sumativa3_CKD_Informe.pdf        # Informe compilado (entregable en Canvas)
+│   ├── logo_unab.png                    # Logo de la portada (archivo fijo, no se regenera)
+│   └── figuras/                         # Figuras del informe, guardadas automáticamente por Sumativa3_CKD_Codigo.ipynb
 ├── requirements.txt                     # Dependencias con versión fija
 └── README.md
 ```
@@ -70,6 +76,7 @@ Dado que la enfermedad renal crónica (ERC) suele progresar de forma asintomáti
 
 * Python 3.11 o superior (el proyecto se desarrolla con Python 3.13)
 * `numpy`, `pandas`, `scipy`, `matplotlib` y `jinja2`
+* `scikit-learn` y `statsmodels` (Sumativa 3: partición, métricas, regresiones de imputación y VIF)
 * `ipykernel` / `jupyterlab` para ejecutar los cuadernos
 
 Las versiones exactas están en `requirements.txt`.
@@ -85,16 +92,17 @@ Las versiones exactas están en `requirements.txt`.
    pip install -r requirements.txt
    ```
 
-   Cada evaluación tiene su propia carpeta (`formativa1/`, `sumativa1/`, `sumativa2/`) con su cuaderno, su informe y sus figuras. Los cuadernos ubican solos la raíz del repositorio (la primera carpeta hacia arriba que contiene `src/` y `data/`), así que funcionan tanto abiertos desde su carpeta como desde la raíz, y siempre leen y escriben en `data/` y en la carpeta de su evaluación.
+   Cada evaluación tiene su propia carpeta (`formativa1/`, `sumativa1/`, `sumativa2/`, `sumativa3/`) con su cuaderno, su informe y sus figuras. Los cuadernos ubican solos la raíz del repositorio (la primera carpeta hacia arriba que contiene `src/` y `data/`), así que funcionan tanto abiertos desde su carpeta como desde la raíz, y siempre leen y escriben en `data/` y en la carpeta de su evaluación.
 
 3. Abre `formativa1/Formativa1_CKD_Codigo.ipynb` y `sumativa1/Sumativa1_CKD_Codigo.ipynb`, selecciona el kernel de `.venv` y ejecuta las celdas en orden. Cada cuaderno regenera `data/processed/ckd_limpio.csv`, las tablas estadísticas y las figuras. El de la Sumativa 1 además guarda las figuras del informe en `sumativa1/figuras/`, que se deben generar antes de compilar ese informe.
 4. Abre `sumativa2/Sumativa2_CKD_Codigo.ipynb` y ejecútalo después del de la Sumativa 1 (lee `data/processed/ckd_limpio.csv` sin volver a limpiarlo). Tarda menos de un minuto (lo más lento son las permutaciones de Mann-Whitney), usa `SEED = 42` reiniciada en cada sección y `B = 10.000`, guarda las figuras en `sumativa2/figuras/` y regenera `sumativa2/resultados_validados.csv` y `.md`.
+5. Abre `sumativa3/Sumativa3_CKD_Codigo.ipynb` y ejecútalo después de los de S1 y S2 (lee `data/processed/ckd_limpio.csv` y `sumativa2/resultados_validados.csv`). Tarda cerca de un minuto (lo más lento es la búsqueda entre los 511 subconjuntos de variables y el bootstrap de 2.000 remuestras), usa `SEED = 42` y guarda las figuras del informe en `sumativa3/figuras/`.
 
 ### Compilar el informe LaTeX
 
-Los informes usan la plantilla oficial del curso y se compilan con `pdflatex`. Las carpetas `formativa1/`, `sumativa1/` y `sumativa2/` son autocontenidas: en cada una, el `.tex`, `logo_unab.png` y `figuras/` deben quedar juntos.
+Los informes usan la plantilla oficial del curso y se compilan con `pdflatex`. Las carpetas `formativa1/`, `sumativa1/`, `sumativa2/` y `sumativa3/` son autocontenidas: en cada una, el `.tex`, `logo_unab.png` y `figuras/` deben quedar juntos.
 
-* **VS Code:** con la extensión *LaTeX Workshop* y una distribución de LaTeX instalada (MiKTeX o TeX Live), abre `formativa1/Formativa1_CKD_Informe.tex`, `sumativa1/Sumativa1_CKD_Informe.tex` o `sumativa2/Sumativa2_CKD_Informe.tex` y guarda (`Ctrl+S`) para compilar; `Ctrl+Alt+V` muestra el PDF.
+* **VS Code:** con la extensión *LaTeX Workshop* y una distribución de LaTeX instalada (MiKTeX o TeX Live), abre `formativa1/Formativa1_CKD_Informe.tex`, `sumativa1/Sumativa1_CKD_Informe.tex`, `sumativa2/Sumativa2_CKD_Informe.tex` o `sumativa3/Sumativa3_CKD_Informe.tex` y guarda (`Ctrl+S`) para compilar; `Ctrl+Alt+V` muestra el PDF.
 
 * **Terminal:**
 
@@ -108,9 +116,12 @@ Los informes usan la plantilla oficial del curso y se compilan con `pdflatex`. L
   cd ..\sumativa2
   pdflatex Sumativa2_CKD_Informe.tex
   pdflatex Sumativa2_CKD_Informe.tex    # segunda pasada para el índice
+  cd ..\sumativa3
+  pdflatex Sumativa3_CKD_Informe.tex
+  pdflatex Sumativa3_CKD_Informe.tex    # segunda pasada para el índice
   ```
 
-* **Overleaf:** *New Project → Upload Project* y sube la carpeta del informe (`formativa1/`, `sumativa1/` o `sumativa2/`) comprimida en `.zip`.
+* **Overleaf:** *New Project → Upload Project* y sube la carpeta del informe (`formativa1/`, `sumativa1/`, `sumativa2/` o `sumativa3/`) comprimida en `.zip`.
 
 Los archivos temporales de LaTeX (`.aux`, `.log`, `.toc`, etc.) están excluidos en `.gitignore`; solo se versionan el `.tex`, el `.pdf`, el logo y las figuras.
 
@@ -165,3 +176,27 @@ El cuaderno `sumativa2/Sumativa2_CKD_Codigo.ipynb` valida los resultados de la S
 6. **Insumos para S3 (faltantes y colinealidad):** los faltantes se concentran en los enfermos (15% a 50% en `ckd` frente a menos de 5% en `notckd`), por lo que no son aleatorios. El VIF preliminar de hemoglobina (5.04) y hematocrito (4.96) está en el límite de 5.
 
 El **reporte de resultados validados** para la Sumativa 3 está en [`sumativa2/resultados_validados.md`](sumativa2/resultados_validados.md) y, en formato tabular, en `resultados_validados.csv`. Ambos los genera la sección 6 del cuaderno. Incluyen los parámetros robustos (con proporciones y OR), las pruebas validadas, las correlaciones estables, la simulación y su análisis de sensibilidad, los faltantes y el VIF, las observaciones influyentes y las recomendaciones metodológicas.
+
+## Sumativa 3: modelamiento predictivo integrado
+
+El cuaderno `sumativa3/Sumativa3_CKD_Codigo.ipynb` construye el modelo de detección que recomendó la Sumativa 2. Cada decisión se fundamenta en un resultado de S1 o S2, o en la retroalimentación de S2. Todo se estima con la partición de entrenamiento (70/30 estratificada, definida antes de imputar):
+
+1. **Imputación por regresión lineal múltiple:** 11 variables con faltantes y 640 valores imputados.
+   * Los predictores son las 3 a 5 variables con mayor $|\rho|$ de Spearman en S1, y se usa escala logarítmica en las variables asimétricas.
+   * Es una sola imputación determinista por regresión, no MICE, como pidió la retroalimentación de S2. Como los faltantes coinciden en el mismo paciente, la predicción se repite hasta que los valores dejan de cambiar.
+   * No usa el diagnóstico ni indicadores de faltante: con 49.6% de eritrocitos faltantes en `ckd`, serían una filtración de información.
+   * Se compara con la eliminación de casos incompletos (que pierde 164 de 250 enfermos y deja 40.6% de `ckd`) y con la imputación simple. La regresión es la que mejor preserva las correlaciones de S1.
+2. **Regresión logística de Firth ponderada:** la máxima verosimilitud clásica no converge, porque ningún sano tiene hipertensión, diabetes, presión mayor que 80, hemoglobina menor que 13 ni albúmina en orina (separación). Las clases se ponderan con 1.33 para `notckd` y 0.8 para `ckd`. Se excluyen creatinina, urea y albúmina (son el examen que se quiere priorizar) y hematocrito y eritrocitos (VIF de S2).
+3. **Tres modelos:**
+   * M1: factores de S1/S2 (edad, presión, glucosa, hipertensión y diabetes).
+   * M2: stepwise según AIC (8 variables).
+   * M3: modelo reducido por BIC (presión, diabetes y hemoglobina).
+   * M3 se elige con validación cruzada (AUC 0.984). En prueba obtiene AUC 0.969, accuracy 0.942, recall 0.920 y especificidad 0.978.
+4. **Bootstrap estratificado (B = 2.000):** ningún coeficiente cambia de signo. La presión es estable (OR 4.41 por DE), mientras que las magnitudes de diabetes y hemoglobina son imprecisas por la separación. El IC de Wald subestima la cola larga de la hemoglobina.
+5. **Diagnóstico:**
+   * VIF menor que 1.3.
+   * Box-Tidwell: la presión es lineal en el logit; la hemoglobina no.
+   * Residuos de Pearson e influencia (Cook): sin los 14 pacientes influyentes, ni las filas 148 y 6 de S2, cambian los signos ni el AUC.
+6. **Decisión:** con 13% de enfermos, el VPP del modelo es 0.86, frente a 0.25 de la regla de 60 años. Bajan de 4.0 a 1.2 los exámenes por caso detectado y de 51% a 8% los enfermos no detectados.
+7. **Impacto de la imputación:** las direcciones de los efectos son iguales en los tres datasets. La imputación simple infla las OR y la eliminación cambia la población.
+
