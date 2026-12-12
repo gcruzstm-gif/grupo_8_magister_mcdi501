@@ -60,6 +60,12 @@ Dado que la enfermedad renal crónica (ERC) suele progresar de forma asintomáti
 │   ├── resultados_validados.md          # Mismo reporte en formato legible, con recomendaciones para S3
 │   ├── logo_unab.png                    # Logo de la portada (archivo fijo, no se regenera)
 │   └── figuras/                         # Figuras del informe, guardadas automáticamente por Sumativa2_CKD_Codigo.ipynb
+├── formativa2/
+│   ├── Formativa2_CKD_Codigo.ipynb      # Cuaderno de la Formativa 2 (regresión logística: edad, presión y log-glucosa)
+│   ├── Formativa2_CKD_Informe.tex       # Informe en LaTeX (plantilla de la Formativa 2)
+│   ├── Formativa2_CKD_Informe.pdf       # Informe compilado
+│   ├── logo_unab.png                    # Logo de la portada
+│   └── figuras/                         # Figuras guardadas automáticamente por Formativa2_CKD_Codigo.ipynb
 ├── requirements.txt                     # Dependencias con versión fija
 └── README.md
 ```
@@ -69,7 +75,7 @@ Dado que la enfermedad renal crónica (ERC) suele progresar de forma asintomáti
 ### Dependencias principales
 
 * Python 3.11 o superior (el proyecto se desarrolla con Python 3.13)
-* `numpy`, `pandas`, `scipy`, `matplotlib` y `jinja2`
+* `numpy`, `pandas`, `scipy`, `matplotlib`, `jinja2`, `scikit-learn` y `statsmodels` (este último para la Formativa 2)
 * `ipykernel` / `jupyterlab` para ejecutar los cuadernos
 
 Las versiones exactas están en `requirements.txt`.
@@ -85,16 +91,17 @@ Las versiones exactas están en `requirements.txt`.
    pip install -r requirements.txt
    ```
 
-   Cada evaluación tiene su propia carpeta (`formativa1/`, `sumativa1/`, `sumativa2/`) con su cuaderno, su informe y sus figuras. Los cuadernos ubican solos la raíz del repositorio (la primera carpeta hacia arriba que contiene `src/` y `data/`), así que funcionan tanto abiertos desde su carpeta como desde la raíz, y siempre leen y escriben en `data/` y en la carpeta de su evaluación.
+   Cada evaluación tiene su propia carpeta (`formativa1/`, `sumativa1/`, `sumativa2/`, `formativa2/`) con su cuaderno, su informe y sus figuras. Los cuadernos ubican solos la raíz del repositorio (la primera carpeta hacia arriba que contiene `src/` y `data/`), así que funcionan tanto abiertos desde su carpeta como desde la raíz, y siempre leen y escriben en `data/` y en la carpeta de su evaluación.
 
 3. Abre `formativa1/Formativa1_CKD_Codigo.ipynb` y `sumativa1/Sumativa1_CKD_Codigo.ipynb`, selecciona el kernel de `.venv` y ejecuta las celdas en orden. Cada cuaderno regenera `data/processed/ckd_limpio.csv`, las tablas estadísticas y las figuras. El de la Sumativa 1 además guarda las figuras del informe en `sumativa1/figuras/`, que se deben generar antes de compilar ese informe.
 4. Abre `sumativa2/Sumativa2_CKD_Codigo.ipynb` y ejecútalo después del de la Sumativa 1 (lee `data/processed/ckd_limpio.csv` sin volver a limpiarlo). Tarda unos segundos, usa `SEED = 42` reiniciada en cada sección y `B = 10.000`, guarda las figuras en `sumativa2/figuras/` y regenera `sumativa2/resultados_validados.csv` y `.md`.
+5. Abre `formativa2/Formativa2_CKD_Codigo.ipynb` y ejecútalo después del de la Sumativa 2 (lee `data/processed/ckd_limpio.csv` y `sumativa2/resultados_validados.csv`). Ajusta una regresión logística con `SEED = 42` y guarda las figuras en `formativa2/figuras/`.
 
 ### Compilar el informe LaTeX
 
-Los informes usan la plantilla oficial del curso y se compilan con `pdflatex`. Las carpetas `formativa1/`, `sumativa1/` y `sumativa2/` son autocontenidas: en cada una, el `.tex`, `logo_unab.png` y `figuras/` deben quedar juntos.
+Los informes usan la plantilla oficial del curso y se compilan con `pdflatex`. Las carpetas `formativa1/`, `sumativa1/`, `sumativa2/` y `formativa2/` son autocontenidas: en cada una, el `.tex`, `logo_unab.png` y `figuras/` deben quedar juntos.
 
-* **VS Code:** con la extensión *LaTeX Workshop* y una distribución de LaTeX instalada (MiKTeX o TeX Live), abre `formativa1/Formativa1_CKD_Informe.tex`, `sumativa1/Sumativa1_CKD_Informe.tex` o `sumativa2/Sumativa2_CKD_Informe.tex` y guarda (`Ctrl+S`) para compilar; `Ctrl+Alt+V` muestra el PDF.
+* **VS Code:** con la extensión *LaTeX Workshop* y una distribución de LaTeX instalada (MiKTeX o TeX Live), abre `formativa1/Formativa1_CKD_Informe.tex`, `sumativa1/Sumativa1_CKD_Informe.tex`, `sumativa2/Sumativa2_CKD_Informe.tex` o `formativa2/Formativa2_CKD_Informe.tex` y guarda (`Ctrl+S`) para compilar; `Ctrl+Alt+V` muestra el PDF.
 
 * **Terminal:**
 
@@ -110,7 +117,7 @@ Los informes usan la plantilla oficial del curso y se compilan con `pdflatex`. L
   pdflatex Sumativa2_CKD_Informe.tex    # segunda pasada para el índice
   ```
 
-* **Overleaf:** *New Project → Upload Project* y sube la carpeta del informe (`formativa1/`, `sumativa1/` o `sumativa2/`) comprimida en `.zip`.
+* **Overleaf:** *New Project → Upload Project* y sube la carpeta del informe (`formativa1/`, `sumativa1/`, `sumativa2/` o `formativa2/`) comprimida en `.zip`.
 
 Los archivos temporales de LaTeX (`.aux`, `.log`, `.toc`, etc.) están excluidos en `.gitignore`; solo se versionan el `.tex`, el `.pdf`, el logo y las figuras.
 
