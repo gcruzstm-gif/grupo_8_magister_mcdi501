@@ -197,7 +197,7 @@ El cuaderno `formativa2/Formativa2_CKD_Codigo.ipynb` es una versión simplificad
 
 ## Sumativa 3: modelamiento predictivo integrado
 
-El cuaderno `sumativa3/Sumativa3_CKD_Codigo.ipynb` construye el modelo de detección que recomendó la Sumativa 2. Cada decisión se fundamenta en un resultado de S1 o S2, o en la retroalimentación de S2. Todo se estima con la partición de entrenamiento (70/30 estratificada, definida antes de imputar):
+El cuaderno `sumativa3/Sumativa3_CKD_Codigo.ipynb` construye el modelo de detección que recomendó la Sumativa 2. Cada decisión se fundamenta en un resultado de S1, S2 o la Formativa 2, o en la retroalimentación de S2. El modelo de F2 (edad, presión y glucosa; AUC 0.817) se reproduce en la misma partición como línea base (M0), y se abordan las seis mejoras que F2 propuso. Todo se estima con la partición de entrenamiento (70/30 estratificada, definida antes de imputar):
 
 1. **Imputación por regresión lineal múltiple:** 11 variables con faltantes y 640 valores imputados.
    * Los predictores son las 3 a 5 variables con mayor $|\rho|$ de Spearman en S1, y se usa escala logarítmica en las variables asimétricas.
@@ -209,12 +209,13 @@ El cuaderno `sumativa3/Sumativa3_CKD_Codigo.ipynb` construye el modelo de detecc
    * M1: factores de S1/S2 (edad, presión, glucosa, hipertensión y diabetes).
    * M2: stepwise según AIC (8 variables).
    * M3: modelo reducido por BIC (presión, diabetes y hemoglobina).
-   * M3 se elige con validación cruzada (AUC 0.984). En prueba obtiene AUC 0.969, accuracy 0.942, recall 0.920 y especificidad 0.978.
-4. **Bootstrap estratificado (B = 2.000):** ningún coeficiente cambia de signo. La presión es estable (OR 4.41 por DE), mientras que las magnitudes de diabetes y hemoglobina son imprecisas por la separación. El IC de Wald subestima la cola larga de la hemoglobina.
+   * M3 se elige con validación cruzada (AUC 0.984). En prueba obtiene AUC 0.969, accuracy 0.942, recall 0.920 y especificidad 0.978, frente a AUC 0.817, recall 0.787 y especificidad 0.667 del modelo de F2 en los mismos pacientes.
+4. **Bootstrap estratificado (B = 2.000):** en M3 ningún coeficiente cambia de signo. La presión es estable (OR 4.41 por DE), mientras que las magnitudes de diabetes y hemoglobina son imprecisas por la separación. El IC de Wald subestima la cola larga de la hemoglobina. Aplicado a M2, identifica como inestables a edad, glucosa, sodio y leucocitos, y la hipertensión resulta discordante entre Wald y bootstrap.
 5. **Diagnóstico:**
    * VIF menor que 1.3.
    * Box-Tidwell: la presión es lineal en el logit; la hemoglobina no.
    * Residuos de Pearson e influencia (Cook): sin los 14 pacientes influyentes, ni las filas 148 y 6 de S2, cambian los signos ni el AUC.
-6. **Decisión:** con 13% de enfermos, el VPP del modelo es 0.86, frente a 0.25 de la regla de 60 años. Bajan de 4.0 a 1.2 los exámenes por caso detectado y de 51% a 8% los enfermos no detectados.
-7. **Impacto de la imputación:** las direcciones de los efectos son iguales en los tres datasets. La imputación simple infla las OR y la eliminación cambia la población.
+6. **Umbral y calibración:** con predicciones fuera de muestra del entrenamiento, el umbral de 0.5 ya cumple la meta de sensibilidad de al menos 0.90 que propuso F2. Las probabilidades están bien calibradas (pendiente 0.97 fuera de muestra) y se ajustan a la prevalencia real desplazando la constante.
+7. **Decisión:** con 13% de enfermos, el VPP del modelo es 0.86, frente a 0.25 de la regla de 60 años y 0.26 del modelo de F2. Bajan de 4.0 a 1.2 los exámenes por caso detectado y de 51% a 8% los enfermos no detectados.
+8. **Impacto de la imputación:** las direcciones de los efectos son iguales en los tres datasets. La imputación simple infla las OR y la eliminación cambia la población.
 
