@@ -413,13 +413,6 @@ Modelo & Estrategia & OR edad & OR presión & OR glucosa & AUC propio & AUC com�
 \textbf{Conclusiones y recomendaciones.} (1) Para priorizar el examen renal bastan la presión, la glucosa y saber si el paciente tiene 60 años o más. (2) La edad importa como umbral, no año a año: la edad lineal de F2 es inestable y la regla 60+ de S2 es estable. (3) El modelo mejora a la regla 60+ sola: con umbral 0,5 detecta al 84\% de los enfermos, frente al 49\%, con un VPP similar; con umbral 0,36 la detección sube a 88\%, a cambio de más exámenes. (4) No se debe eliminar a los pacientes con datos incompletos, porque se descartan enfermos jóvenes y se exagera el efecto de la edad. (5) Las probabilidades sirven para \emph{ordenar} pacientes, no como riesgo absoluto, porque la muestra tiene 62,5\% de enfermos. (6) Hipertensión, diabetes y hemoglobina quedan fuera por razones distintas: el efecto de las dos primeras no se puede estimar en esta muestra, y la hemoglobina es una secuela que se altera cuando la ERC ya avanzó. El siguiente paso es una validación externa en atención primaria, con prevalencia real.
 
 % =====================================================================
-\section{Presentación del proyecto}
-
-{\small\itshape\color{gris}La presentación es un video grupal de 10 minutos. Se propone el siguiente guion.}
-
-El video sigue la progresión del proyecto en cinco bloques de dos minutos. Cada integrante presenta un bloque y el cierre se comparte, para asegurar una participación equitativa. \textbf{Bloque 1 (0:00--2:00):} el problema de decisión, el dataset de 400 pacientes y el diseño caso-control. \textbf{Bloque 2 (2:00--4:00):} los hallazgos de S1 y S2 (factores de riesgo frente a secuelas, asociaciones validadas, faltantes no aleatorios y regla 60+) y el modelo inicial de F2. \textbf{Bloque 3 (4:00--6:00):} la imputación por regresión, la comparación de estrategias (Figura~\ref{fig:imp}, Tabla~\ref{tab:estr}) y la selección entre los tres modelos con AIC y BIC (Tabla~\ref{tab:modelos}). \textbf{Bloque 4 (6:00--8:00):} la estabilidad bootstrap (Figura~\ref{fig:boot}), los diagnósticos, el desempeño y el umbral por costo con el VPP poblacional (Tabla~\ref{tab:vpp}). \textbf{Bloque 5 (8:00--10:00):} el impacto de la imputación (Figura~\ref{fig:impacto}), las conclusiones, las limitaciones y las decisiones clínicas que habilita el modelo.
-
-% =====================================================================
 \section{Bibliografía}
 
 \begin{list}{}{\setlength{\leftmargin}{1.5em}\setlength{\itemindent}{-1.5em}\setlength{\itemsep}{0.1em}\setlength{\parsep}{0pt}}
