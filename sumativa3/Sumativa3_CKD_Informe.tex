@@ -1,0 +1,445 @@
+\documentclass[11pt,a4paper]{article}
+
+% ===================== Codificación y fuentes =====================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-minimal,es-nodecimaldot,es-tabla]{babel}
+
+% ===================== Página y utilidades ========================
+\usepackage[left=2.0cm,right=2.0cm,top=2.0cm,bottom=2.1cm]{geometry}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\graphicspath{{figuras/}}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{xurl}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+
+% ===================== Etiquetas en español ===========
+\renewcommand{\contentsname}{Índice}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\refname}{Bibliografía}
+
+% ===================== Escala de grises ===========================
+\definecolor{negro}{RGB}{0,0,0}
+\definecolor{gris}{RGB}{90,90,90}
+\definecolor{grisclaro}{RGB}{150,150,150}
+\definecolor{fondo}{RGB}{242,242,242}
+
+\hypersetup{colorlinks=true, linkcolor=negro, urlcolor=negro, citecolor=negro}
+
+% ===================== Estilo de títulos ===========================
+\titleformat{\section}{\large\bfseries\color{negro}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{negro}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{0.9em}{0.3em}
+\titlespacing*{\subsection}{0pt}{0.7em}{0.2em}
+
+% ===================== Pie de página ===============================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[L]{\footnotesize\color{gris}Magíster en Ciencia de Datos e Inteligencia Artificial}
+\fancyfoot[R]{\footnotesize\color{gris}\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+
+% ===================== Datos del grupo =============================
+\newcommand{\proyTitulo}{\begin{tabular}[t]{@{}l@{}}Factores de riesgo para la detección temprana\\de la Enfermedad Renal Crónica (ERC)\end{tabular}}
+\newcommand{\proyIntegrantes}{\begin{tabular}[t]{@{}l@{}}Cristopher Contreras Arlegui\\Gabriel Cruz San Martín\\Giuliano Garcés Vega\\Ana Hermosilla Paz\end{tabular}}
+\newcommand{\proyDataset}{Chronic Kidney Disease (UCI Machine Learning Repository, id 336)}
+\newcommand{\proyDocente}{Jean Paul Maidana González}
+\newcommand{\proyFecha}{16/12/2026}
+\newcommand{\proyRepo}{\url{https://github.com/gcruzstm-gif/grupo_8_magister_mcdi501}}
+
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+\setlist{leftmargin=1.2em,itemsep=0.1em,parsep=0pt,topsep=0.1em}
+
+\begin{document}
+\pagenumbering{gobble}
+
+% =====================================================================
+% PORTADA
+% =====================================================================
+\thispagestyle{empty}
+\begin{center}
+\vspace*{1.0cm}
+\includegraphics[height=4.4cm]{logo_unab.png}\\[1.3cm]
+
+{\footnotesize\color{gris}\MakeUppercase{Magíster en Ciencia de Datos e Inteligencia Artificial}}\\[0.15cm]
+{\footnotesize\color{grisclaro}MCDI501: Estadística Computacional para la Toma de Decisiones}\\[2.0cm]
+
+{\Large\bfseries\color{negro} Evaluación Sumativa 3}\\[0.45cm]
+{\large\color{negro} Modelamiento Predictivo Integrado}\\[1.0cm]
+
+{\small\itshape\color{gris} Informe técnico grupal \textperiodcentered\ 60\,\%}
+\end{center}
+
+\vspace{1.6cm}
+
+\begin{flushleft}
+\setlength{\extrarowheight}{5pt}
+\begin{tabular}{@{}>{\bfseries\color{negro}}l l@{}}
+Título del proyecto: & \proyTitulo \\
+Integrantes:         & \proyIntegrantes \\
+Dataset:             & \proyDataset \\
+Docente:             & \proyDocente \\
+Fecha:               & \proyFecha \\
+Repositorio GitHub:  & \proyRepo \\
+\end{tabular}
+\end{flushleft}
+
+\clearpage
+
+% =====================================================================
+% ÍNDICE
+% =====================================================================
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+% =====================================================================
+\section{Manejo inteligente de datos faltantes}
+
+\subsection{Referencia al análisis de faltantes de S1 y S2}
+
+El problema de decisión es \emph{priorizar a quién solicitar exámenes renales} para detectar a tiempo la enfermedad renal crónica (ERC), usando solo datos de una consulta de rutina. Se usa el conjunto limpio de S1 (\path{data/processed/ckd_limpio.csv}): 400 pacientes, 250 con ERC y 150 controles, un reparto fijado por diseño (Rubini et al., 2015). En S1 solo 157 de 400 pacientes tenían las 24 variables completas, pero en los tres factores de riesgo candidatos los faltantes son bajos: edad 2,2\%, presión arterial 3,0\% y glucosa en sangre \textbf{11,0\%}. S2 mostró que la glucosa falta 3,8 veces más en los enfermos.
+
+El mecanismo de los faltantes condiciona la validez de cualquier imputación (Little y Rubin, 2019). El contraste chi-cuadrado confirma lo visto en S2: la glucosa falta en el 15,2\% de los enfermos y en el 4,0\% de los controles ($p = 0{,}001$), por lo que \textbf{no es MCAR}. En cambio, que falte no se asocia con la hipertensión ($p = 1{,}0$) ni con la diabetes ($p = 0{,}39$). En edad y presión los faltantes son pocos (9 y 12 pacientes) y van en el mismo sentido. De aquí salen dos decisiones:
+
+\begin{itemize}
+\item \textbf{No usar un indicador de faltante.} F2 había propuesto agregar \texttt{falta\_glucosa} al modelo. Se descarta porque sería una \textbf{filtración de información}: le avisaría al modelo ``probablemente es enfermo'' a partir de cómo se registró el dato y no de un valor clínico. Además, el patrón es propio de este hospital; en atención primaria, no tener una glucosa medida suele significar que la persona nunca se ha controlado porque se siente sana.
+\item \textbf{Imputar con variables que predicen el valor} de la glucosa (diabetes e hipertensión), aunque no predigan \emph{que falte}.
+\end{itemize}
+
+También se arrastran de S1 la corrección de cuatro valores imposibles y la decisión de \textbf{conservar} los atípicos según la regla 1,5$\cdot$RIC (presión 9,3\%, glucosa 9,6\%), por ser valores reales de ERC avanzada.
+
+\subsection{Imputación mediante regresión lineal múltiple}
+
+F2 imputó con la mediana del entrenamiento y advirtió su costo: a un enfermo sin glucosa le asigna un valor típico, lo que atenúa la diferencia entre grupos. Como mejora, aquí se imputa por regresión. Primero se hace la partición 70/30 estratificada (sección 2.1) y la regresión se ajusta \textbf{solo con el entrenamiento}, para evitar \emph{data leakage}. La edad y la presión se imputan con la mediana del entrenamiento (54 años y 80~mmHg): son pocos valores y ninguna variable observada los predice bien.
+
+Los predictores de la glucosa se eligieron entre las variables casi completas que existen antes del examen renal (Tabla~\ref{tab:predimp}). \textbf{El diagnóstico no se usa}: la imputación múltiple recomienda incluir la respuesta (van Buuren, 2018), pero en un paciente nuevo no se conoce y usarla la filtraría hacia el predictor. Tampoco se usan las secuelas renales (creatinina, hemoglobina), que requieren el examen que se quiere priorizar. Diabetes e hipertensión sí son admisibles, aunque en esta muestra solo las tengan los enfermos: son antecedentes que el médico conoce \emph{antes} de pedir el examen, la diabetes es por definición glucosa alta, y ninguna entra al modelo logístico; solo informan la imputación de 44 valores.
+
+\begin{table}[!htbp]
+\centering
+\caption{Predictores de la regresión de imputación de la glucosa (entrenamiento, $n = 248$ con glucosa observada). $\rho$: correlación de Spearman.}
+\label{tab:predimp}
+\small
+\begin{tabular}{@{}l r r r l@{}}
+\toprule
+Predictor & $\rho$ con glucosa & $p$ & Coeficiente (mg/dl) & Fundamento \\
+\midrule
+Diabetes (1 = sí)      & 0,46 & $<0{,}001$ & +60,59 & proporción robusta en \texttt{ckd} (S2) \\
+Hipertensión (1 = sí)  & 0,35 & $<0{,}001$ & +18,63 & proporción robusta en \texttt{ckd} (S2) \\
+Edad (años)            & 0,24 & $<0{,}001$ & +0,14  & factor de riesgo validado (S1, S2) \\
+Presión (mmHg)         & 0,18 & 0,005      & +0,31  & factor de riesgo validado (S1, S2) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La ecuación ajustada es
+\[\widehat{\text{glucosa}} = 85{,}97 + 0{,}14\,\text{edad} + 0{,}31\,\text{presión} + 60{,}59\,\text{diabetes} + 18{,}63\,\text{hipertensión},\]
+con $R^2 = 0{,}24$. Es poco para predecir a un paciente, pero bastante más que la mediana, que explica el 0\%. Un diabético tiene, en promedio, 61~mg/dl más de glucosa con lo demás fijo.
+
+\textbf{Verificación de supuestos.} Los residuos se reparten en torno a cero, sin una curvatura visible (Figura~\ref{fig:imp}b). Sin embargo, \textbf{no son normales} (asimetría 1,9; Shapiro-Wilk $p < 0{,}001$) y su varianza \textbf{no es constante} (Breusch-Pagan $p < 0{,}001$): los diabéticos tienen glucosas mucho más dispersas. En una imputación \emph{determinista} (se asigna el valor predicho) solo importa la media condicional, de modo que estas violaciones no sesgan los valores imputados; sí importarían si se les agregara ruido aleatorio.
+
+\textbf{Valores imputados.} Se imputaron 44 glucosas: 32 en entrenamiento (26 enfermos y 6 controles) y 12 en prueba (todos enfermos). A los enfermos de entrenamiento la regresión les asigna en promedio 147~mg/dl (rango 102--205) y a los controles 114~mg/dl, cerca de su media observada (109). F2 les asignaba 120~mg/dl a todos. Como costo, los imputados se concentran sobre la recta y no llegan a las colas (Figura~\ref{fig:imp}a), y la DE total baja un \textbf{4,5\%} (5,3\% con la mediana).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.93\textwidth,trim=0 0 0 36bp,clip]{s3_fig2_imputacion.png}
+\caption{(a) Glucosa observada frente a la imputada por regresión y a la mediana usada en F2. (b) Residuos frente a valores ajustados: centrados en cero, pero con asimetría y heterocedasticidad.}
+\label{fig:imp}
+\end{figure}
+
+\subsection{Comparación de estrategias de imputación}
+
+Se construyeron los tres conjuntos con la \textbf{misma partición} (Tabla~\ref{tab:estr}). La eliminación pierde 60 pacientes, \textbf{51 de ellos enfermos} (20\% de los enfermos). Como el faltante depende del diagnóstico, el conjunto que queda es más ``fácil'' y no representa a los enfermos con registros incompletos. La mediana conserva a todos, pero atenúa la asociación de la glucosa con la ERC (de 0,40 a 0,35). La regresión conserva a los 400 pacientes y recupera parte de esa asociación (0,38 y 56~mg/dl de diferencia entre grupos). \textbf{Se adopta la imputación por regresión}, asumiendo el leve encogimiento de la varianza como limitación conocida. La sección~3 verifica si la elección cambia las conclusiones.
+
+\begin{table}[!htbp]
+\centering
+\caption{Comparación de estrategias para la glucosa (entrenamiento, mg/dl). ckd perd.: enfermos perdidos en entrenamiento y prueba. $r_{pb}$: correlación punto-biserial con la ERC.}
+\label{tab:estr}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l r r r r r r r@{}}
+\toprule
+Estrategia & $n$ train & $n$ test & ckd perd. & Media & DE & Dif. ckd$-$notckd & $r_{pb}$ \\
+\midrule
+Eliminación (casos completos) & 236 & 104 & 51 & 144,5 & 74,4 & 59,9 & 0,40 \\
+Imputación simple (mediana, F2) & 280 & 120 & 0 & 141,7 & 71,2 & 52,0 & 0,35 \\
+\textbf{Imputación por regresión (S3)} & 280 & 120 & 0 & 144,1 & 71,9 & 56,4 & 0,38 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Clasificación mediante regresión logística}
+
+\subsection{Preparación de datos informada por S1}
+
+Como en F2, se hizo una partición 70/30 \textbf{estratificada} por diagnóstico y con semilla 42 (280 pacientes de entrenamiento y 120 de prueba, ambos con 62,5\% de ERC), \emph{antes} de imputar y estandarizar, con \texttt{scikit-learn} (Pedregosa et al., 2011). Los tres factores (imputados) se estandarizaron con la media y la DE del entrenamiento (DE: edad 16,3 años; presión 14,3~mmHg; glucosa 71,7~mg/dl), de modo que los odds ratios (OR) se leen por desviación estándar y son comparables entre sí. Se agregó además \texttt{edad\_60} (1 = tiene 60 años o más), que traduce la \textbf{regla 60+ validada en S2} (OR crudo 3,35; IC BCa [2,12; 5,40]) y queda en 0/1. Los atípicos se conservaron, como decidió S1.
+
+Antes de modelar se resolvieron dos dudas que dejaron S1 y S2. \textbf{(i) ¿Glucosa lineal o logarítmica?} Por su asimetría ($\approx 2$), se comparó el AIC en el entrenamiento: la escala original gana por 11 puntos (286,8 frente a 297,9), una evidencia fuerte (Burnham y Anderson, 2002). La razón es que las glucosas sobre 140~mg/dl solo aparecen en enfermos y el logaritmo las comprime. \textbf{(ii) ¿Presión numérica u ordinal?} Con tramos, el de $\geq 90$~mmHg tiene 60 enfermos y \textbf{ningún control}: su coeficiente se dispara (27, EE $\approx 79.000$) y el modelo no converge. Además, el tramo de 70~mmHg sale con más riesgo que el de 80, un patrón que no es biológico, sino efecto de cómo se seleccionaron los controles. Se mantiene la presión numérica.
+
+\subsection{Selección de variables informada por S1, S2 y F2}
+
+Las candidatas son los tres factores de riesgo de F2 (edad, presión y glucosa) y la edad expresada como regla 60+. Se mantienen las exclusiones de F2. Las \textbf{secuelas} (creatinina, hemoglobina, hematocrito, eritrocitos) tienen la mayor correlación con la ERC ($|\rho| > 0{,}7$), pero convertirían el modelo de priorización en uno de diagnóstico: aparecen porque el riñón ya falla. \textbf{Hipertensión y diabetes} producen \emph{separación casi completa}, porque ningún control las tiene (0 de 148) (Albert y Anderson, 1984): con máxima verosimilitud el modelo no converge (OR $\approx 10^{11}$, EE $\approx 52.000$). No es que no importen, sino que esta muestra no permite estimar su efecto. Una verificación complementaria con la regresión de Firth (1993), en el anexo del notebook, confirma la exclusión: da coeficientes finitos, pero con IC de dos a tres órdenes de magnitud.
+
+Se construyeron tres modelos con criterios distintos, ajustados con \texttt{statsmodels} (Seabold y Perktold, 2010) y comparados \textbf{solo con el entrenamiento} (Tabla~\ref{tab:modelos}):
+
+\begin{itemize}
+\item \textbf{M1, de dominio (F2):} edad, presión y glucosa, los tres factores validados por S1 y S2.
+\item \textbf{M2, stepwise AIC/BIC:} selección hacia adelante entre esas tres variables; en cada paso entra la que más baja el AIC. Entran la glucosa ($-65$ puntos) y la presión ($-21$). La edad en años no mejora el AIC y empeora el BIC (de 297,7 a 301,3), por lo que ambos criterios eligen \textbf{presión y glucosa}.
+\item \textbf{M3, de dominio (S2):} presión y glucosa, con la edad como la \textbf{regla 60+}.
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\caption{Los tres modelos en el entrenamiento ($n = 280$). $p$ máx.: mayor $p$-valor entre los predictores.}
+\label{tab:modelos}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l c l r r r r r@{}}
+\toprule
+Modelo & $k$ & Variables & AIC & BIC & $R^2$ McFadden & AUC train & $p$ máx. \\
+\midrule
+M1 Dominio (F2)      & 3 & edad, presión, glucosa & 286,8 & 301,3 & 0,247 & 0,809 & 0,162 \\
+M2 Stepwise AIC/BIC  & 2 & glucosa, presión & 286,8 & 297,7 & 0,242 & 0,799 & $<0{,}001$ \\
+\textbf{M3 Dominio S2 (60+)} & 3 & presión, glucosa, edad 60+ & \textbf{279,2} & \textbf{293,7} & \textbf{0,268} & \textbf{0,815} & 0,002 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Modelo final: M3 (presión, glucosa y regla 60+).} Se eligió por cuatro razones: (1) tiene el menor AIC y el menor BIC; (2) todos sus parámetros son significativos ($p \leq 0{,}002$) y estables (sección 2.3); (3) conecta las etapas del proyecto, porque la presión y la glucosa vienen de S1 y F2 y la regla 60+, de S2; y (4) usa solo datos de una consulta de rutina. La edad en años no aporta ($p = 0{,}16$ en M1), pero como umbral sí. Entre los enfermos hay niños y jóvenes (sección~3), de modo que el riesgo no sube de forma pareja año a año, sino que \textbf{cambia de nivel} a partir de cierta edad. El modelo ajustado es
+\[\log\frac{P(\text{ERC})}{1-P(\text{ERC})} = 0{,}763 + 0{,}937\,z_{\text{presión}} + 1{,}807\,z_{\text{glucosa}} + 0{,}989\,\text{edad60}.\]
+
+\begin{table}[!htbp]
+\centering
+\caption{Modelo final M3 (entrenamiento). OR por 1 DE (edad 60+: frente a menos de 60) con IC 95\% de Wald y OR por incremento clínico, $\exp(\beta\,\Delta/\text{DE})$.}
+\label{tab:coef}
+\small
+\begin{tabular}{@{}l r r r l r l@{}}
+\toprule
+Variable & $\beta$ & EE & OR & IC 95\% OR & $p$ & OR clínico [IC 95\%] \\
+\midrule
+Intercepto & 0,763 & 0,233 & 2,15 & [1,36; 3,39]  & 0,001      & --- \\
+Presión    & 0,937 & 0,208 & 2,55 & [1,70; 3,84]  & $<0{,}001$ & 1,93 por 10 mmHg [1,45; 2,57] \\
+Glucosa    & 1,807 & 0,368 & 6,09 & [2,96; 12,53] & $<0{,}001$ & 3,52 por 50 mg/dl [2,13; 5,82] \\
+Edad 60+   & 0,989 & 0,326 & 2,69 & [1,42; 5,09]  & 0,002      & 2,69 (60+ frente a $<60$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Interpretación.} Cada OR indica cuánto se multiplican las odds de ERC con las demás variables fijas (Hosmer et al., 2013). El modelo es significativo en conjunto (razón de verosimilitudes, $p = 2{,}2\times10^{-21}$) y su pseudo-$R^2$ de McFadden (1974) es 0,27, mayor que el de F2 (0,24) con el mismo número de variables; entre 0,2 y 0,4 ya se considera un buen ajuste (McFadden, 1979).
+
+\begin{itemize}
+\item \textbf{Glucosa:} es el predictor más fuerte. \textbf{Cada 50~mg/dl multiplican las odds de ERC por 3,5}, casi lo mismo que en F2 (3,47). Su magnitud está inflada, porque ningún control supera los 140~mg/dl.
+\item \textbf{Presión:} \textbf{cada 10~mmHg multiplican las odds por 1,9}, igual que en F2. Es el factor más accionable para la prevención.
+\item \textbf{Edad 60+:} un paciente de 60 años o más tiene \textbf{2,7 veces las odds} de uno menor con la misma presión y glucosa. Es menos que el OR crudo de S2 (3,35), porque parte del efecto de la edad pasa por la presión y la glucosa.
+\item \textbf{Intercepto:} refleja el 62,5\% de enfermos del diseño; no es un riesgo poblacional.
+\end{itemize}
+
+\subsection{Evaluación de estabilidad mediante bootstrap}
+
+F2 usó el bootstrap solo para el AUC. Siguiendo el enfoque de S2, aquí se remuestrearon con reemplazo los 280 pacientes de entrenamiento ($B = 1.000$), se \textbf{reajustó} cada modelo en cada remuestra y se construyeron IC percentil al 95\% de los coeficientes y de los OR. El IC del OR es la exponencial del IC del coeficiente, porque el percentil es invariante a transformaciones monótonas (Efron y Tibshirani, 1993). El criterio se fijó antes de ver los resultados. Un parámetro es \emph{inestable} si su IC del OR cruza 1 o si más del 5\% de las remuestras no converge. Tiene \emph{magnitud imprecisa} si su IC es más de 1,25 veces más ancho que el de Wald o muy asimétrico (un lado más de 1,5 veces el otro). En otro caso es \emph{estable}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Odds ratios con IC 95\% de Wald y bootstrap percentil ($B = 1.000$). Ancho b/W: razón entre los anchos de ambos IC en la escala de $\beta$.}
+\label{tab:boot}
+\small
+\begin{tabular}{@{}l l r l l r r l@{}}
+\toprule
+Modelo & Variable & OR & IC Wald & IC bootstrap & Ancho b/W & \% OR$>$1 & Veredicto \\
+\midrule
+\multirow{3}{*}{M1} & Edad    & 1,22 & [0,92; 1,63]  & [0,90; 1,84]  & 1,25 & 89,2  & \textbf{inestable} \\
+                    & Presión & 2,36 & [1,59; 3,50]  & [1,67; 3,52]  & 0,94 & 100   & estable \\
+                    & Glucosa & 6,16 & [3,00; 12,64] & [3,75; 12,37] & 0,83 & 100   & estable \\
+\midrule
+\multirow{2}{*}{M2} & Glucosa & 6,75 & [3,31; 13,77] & [4,01; 12,79] & 0,81 & 100   & estable \\
+                    & Presión & 2,37 & [1,60; 3,50]  & [1,69; 3,43]  & 0,91 & 100   & estable \\
+\midrule
+\multirow{3}{*}{\textbf{M3}} & Presión & 2,55 & [1,70; 3,84] & [1,78; 3,92] & 0,97 & 100 & estable \\
+                    & Glucosa & 6,09 & [2,96; 12,53] & [3,65; 11,91] & 0,82 & 100   & estable \\
+                    & Edad 60+ & 2,69 & [1,42; 5,09] & [1,48; 5,65]  & 1,05 & 99,9  & estable \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\textwidth,trim=0 0 0 38bp,clip]{s3_fig4_bootstrap_or.png}
+\caption{Odds ratios de los tres modelos: IC de Wald (gris) frente a IC bootstrap percentil (color según el veredicto). La línea discontinua marca OR = 1.}
+\label{fig:boot}
+\end{figure}
+
+\textbf{Los tres parámetros del modelo final son estables} (Tabla~\ref{tab:boot}, Figura~\ref{fig:boot}). Todas las remuestras convergieron, el sesgo bootstrap de M3 es pequeño ($\leq 0{,}04$ en $\beta$) y sus IC tienen un ancho parecido al de Wald, así que la aproximación normal es razonable y algo conservadora para la glucosa. M2 también es estable. El único parámetro inestable es la \textbf{edad en años} de M1: su IC bootstrap cruza 1, solo el 89\% de las remuestras da OR $> 1$ y Wald subestima su incertidumbre (el IC bootstrap es 25\% más ancho). La edad sí importa, pero como \textbf{umbral}: expresada como la regla de S2, su efecto pasa a ser estable.
+
+\subsection{Diagnóstico de supuestos}
+
+\textbf{Multicolinealidad.} Los VIF de M3 están entre 1,04 y 1,08, muy lejos del umbral de 5 (James et al., 2013), y la mayor correlación entre los predictores continuos es 0,26 (edad--glucosa). La colinealidad que anticipó S2 (hemoglobina--hematocrito, VIF $\approx 5$) no aplica, porque esas variables no entran.
+
+\textbf{Residuos y observaciones influyentes.} Solo 6 de 280 pacientes tienen $|$residuo de Pearson$| > 2$ y 1 supera 3: un enfermo de 17 años con presión de 70~mmHg y glucosa de 22~mg/dl, al que el modelo asignaba 6\% de probabilidad. Los 5 pacientes con distancia de Cook $> 4/n$ (Hosmer et al., 2013) son \textbf{enfermos jóvenes (5 a 27 años) sin presión ni glucosa altas}, justamente los casos que un tamizaje con estas variables no puede detectar. Al excluirlos, los OR crecen (glucosa de 6,1 a 9,4; presión de 2,6 a 3,3; edad 60+ de 2,7 a 3,4), pero el signo y la significancia no cambian: la dirección de los efectos es robusta y su magnitud depende de pocos pacientes.
+
+\subsection{Evaluación de desempeño predictivo}
+
+\textbf{Entrenamiento y prueba.} La Tabla~\ref{tab:desemp} y la Figura~\ref{fig:cm} muestran el desempeño con umbral 0,5. No hay sobreajuste: el AUC de M3 es 0,815 en entrenamiento y 0,836 en prueba, y los otros modelos también son parejos. En prueba, M3 detecta a \textbf{63 de 75 enfermos} (sensibilidad 0,840) y deja sin detectar a 12, frente a los 16 de F2. Su precisión es 0,808 (8 de cada 10 pacientes enviados a examen tienen ERC) y su especificidad, 0,667: 15 de 45 controles serían examinados sin necesitarlo, los mismos que en F2. La accuracy (0,775; 0,742 en F2) supera en 15 puntos a la línea base de ``todos tienen ERC'' (0,625), pero depende del reparto 250/150. En tamizaje la métrica crítica es la sensibilidad, porque un falso negativo es un enfermo que sigue sin diagnóstico.
+
+\begin{table}[!htbp]
+\centering
+\caption{Desempeño de los tres modelos con umbral 0,5 (entrenamiento $n = 280$; prueba $n = 120$). IC 95\% del AUC por bootstrap estratificado (10.000 remuestras).}
+\label{tab:desemp}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l l r r r r r r r@{}}
+\toprule
+Modelo & Conjunto & AUC [IC 95\%] & Acc. & Prec. & Recall & F1 & Espec. & FN & FP \\
+\midrule
+\multirow{2}{*}{M1 Dominio (F2)} & train & 0,809 & 0,725 & 0,785 & 0,771 & 0,778 & 0,648 & 40 & 37 \\
+ & test & 0,817 [0,739; 0,888] & 0,725 & 0,784 & 0,773 & 0,779 & 0,644 & 17 & 16 \\
+\midrule
+\multirow{2}{*}{M2 Stepwise AIC/BIC} & train & 0,799 & 0,707 & 0,766 & 0,766 & 0,766 & 0,610 & 41 & 41 \\
+ & test & 0,811 [0,730; 0,882] & 0,708 & 0,756 & 0,787 & 0,771 & 0,578 & 16 & 19 \\
+\midrule
+\multirow{2}{*}{\textbf{M3 Dominio S2 (60+)}} & train & 0,815 & 0,729 & 0,783 & 0,783 & 0,783 & 0,638 & 38 & 38 \\
+ & test & \textbf{0,836} [0,761; 0,903] & \textbf{0,775} & \textbf{0,808} & \textbf{0,840} & \textbf{0,824} & \textbf{0,667} & 12 & 15 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[b]{0.60\textwidth}
+\centering
+\includegraphics[width=\textwidth,trim=0 0 0 40bp,clip]{s3_fig6_confusion.png}
+\caption{Matrices de confusión de M3 en entrenamiento y prueba (umbral 0,5).}
+\label{fig:cm}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.36\textwidth}
+\centering
+\includegraphics[width=\textwidth,trim=0 0 0 20bp,clip]{s3_fig7_roc.png}
+\caption{Curvas ROC de los tres modelos en prueba.}
+\label{fig:roc}
+\end{minipage}
+\end{figure}
+
+\textbf{Curvas ROC y AUC.} M3 alcanza un AUC de \textbf{0,836} (IC [0,761; 0,903]; Figura~\ref{fig:roc}), una discriminación \textbf{buena} según la escala del curso (Maidana, 2026): le asigna mayor probabilidad al enfermo en el 84\% de los pares enfermo--sano (Hanley y McNeil, 1982), sin ningún examen renal. Con diferencias pareadas sobre las mismas remuestras, M3 discrimina algo mejor que M1 ($+0{,}019$; IC [$-0{,}002$; $+0{,}044$]) y que M2 ($+0{,}025$; IC [$-0{,}005$; $+0{,}060$]), pero ambos IC incluyen el 0: con 120 pacientes la ventaja no es concluyente. La elección de M3 se apoya en el AIC, el BIC y la estabilidad, calculados con el entrenamiento; la prueba confirma que no se pierde capacidad predictiva.
+
+\textbf{Umbral por costo y VPP poblacional.} Como el falso negativo es el error caro, se buscó, solo con el entrenamiento, el mayor umbral con sensibilidad $\geq 0{,}90$: \textbf{0,36}. En prueba, la sensibilidad sube de 0,84 a 0,88 (los no detectados bajan de 12 a 9), pero la especificidad cae de 0,67 a 0,40 (los falsos positivos suben de 15 a 27). Con el teorema de Bayes y los escenarios del Monte Carlo de S2 se obtiene la Tabla~\ref{tab:vpp}. En la población general (13\% de ERC; Hill et al., 2016), \textbf{con umbral 0,5 M3 supera a la regla 60+ sola}: tiene un VPP algo mayor (27\% frente a 25\%) y detecta al 84\% de los enfermos, frente al 49\%. El umbral bajo detecta 3 enfermos más de cada 75 a cambio de unos 2 exámenes adicionales por caso detectado, y conviene donde la ERC es más frecuente o el examen renal es fácil de conseguir. El VPP real probablemente sea menor, porque la especificidad se midió en controles sin hipertensión ni diabetes.
+
+\begin{table}[!htbp]
+\centering
+\caption{VPP de M3 según la prevalencia (Bayes, con la sensibilidad y especificidad de prueba) frente a la regla 60+ de S2. Ex./caso: exámenes por caso detectado.}
+\label{tab:vpp}
+\small
+\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+ & \multicolumn{2}{c}{M3, umbral 0,5} & \multicolumn{2}{c}{M3, umbral 0,36} & Regla 60+ (S2) \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-6}
+Escenario de prevalencia & VPP & Ex./caso & VPP & Ex./caso & VPP \\
+\midrule
+Muestra (62,5\%)          & 0,808 & 1,2 & 0,710 & 1,4  & 0,786 \\
+Alto riesgo (30\%)        & 0,519 & 1,9 & 0,386 & 2,6  & 0,485 \\
+Población general (13\%)  & 0,274 & 3,7 & 0,180 & 5,6  & 0,248 \\
+Bajo riesgo (5\%)         & 0,117 & 8,5 & 0,072 & 14,0 & 0,104 \\
+\midrule
+Enfermos no detectados    & \multicolumn{2}{c}{16,0\%} & \multicolumn{2}{c}{\textbf{12,0\%}} & 51,3\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Análisis comparativo del impacto de la imputación}
+
+Para cerrar la Parte~1, se reajustaron M1 y M3 con los tres conjuntos de la sección~1.3, con la misma partición y reestandarizando cada uno con su propio entrenamiento. Como la eliminación tiene un conjunto de prueba distinto (sin 16 enfermos), el AUC también se reportó en el \textbf{subconjunto común} de 104 pacientes de prueba con datos completos (Tabla~\ref{tab:impacto}, Figura~\ref{fig:impacto}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Impacto de la estrategia de faltantes: OR [IC 95\% de Wald] y AUC en prueba (propia y en el subconjunto común). La edad es por 1 DE en M1 y 60+ frente a $<60$ en M3.}
+\label{tab:impacto}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l l l l c c@{}}
+\toprule
+Modelo & Estrategia & OR edad & OR presión & OR glucosa & AUC propio & AUC común \\
+\midrule
+\multirow{3}{*}{M1} & Eliminación & \textbf{1,70 [1,22; 2,36]} & 2,56 [1,63; 4,01] & 5,89 [2,77; 12,53] & 0,864 & 0,864 \\
+                    & Mediana (F2) & 1,30 [0,98; 1,71] & 2,49 [1,68; 3,69] & 5,86 [2,79; 12,28] & 0,817 & 0,852 \\
+                    & Regresión (S3) & 1,22 [0,92; 1,63] & 2,36 [1,59; 3,50] & 6,16 [3,00; 12,64] & 0,817 & 0,846 \\
+\midrule
+\multirow{3}{*}{M3} & Eliminación & \textbf{3,94 [1,95; 7,96]} & 2,81 [1,77; 4,47] & 6,54 [3,01; 14,19] & 0,869 & 0,869 \\
+                    & Mediana (F2) & 2,97 [1,58; 5,59] & 2,72 [1,81; 4,08] & 5,99 [2,84; 12,62] & 0,836 & 0,867 \\
+                    & Regresión (S3) & 2,69 [1,42; 5,09] & 2,55 [1,70; 3,84] & 6,09 [2,96; 12,53] & 0,836 & 0,866 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.88\textwidth,trim=0 0 0 40bp,clip]{s3_fig8_impacto_imputacion.png}
+\caption{Odds ratios de M1 y M3 según la estrategia de faltantes (IC 95\% de Wald, escala logarítmica).}
+\label{fig:impacto}
+\end{figure}
+
+\textbf{Lo que cambia: el efecto de la edad.} En M1, la edad en años es claramente significativa con eliminación (OR = 1,70; $p = 0{,}002$), queda en el límite con la mediana ($p = 0{,}069$) y no es significativa con la regresión ($p = 0{,}16$). La explicación es de composición muestral: los 51 enfermos con datos incompletos son mucho más jóvenes (40,5 años en promedio, 12 de ellos menores de 20) que los 199 completos (57,6 años, solo 5 menores de 20). Al eliminarlos, los enfermos que quedan son mayores y la edad parece un predictor más fuerte de lo que es. Es un sesgo de selección creado por el tratamiento de faltantes, y un ejemplo concreto de por qué S2 desaconsejó eliminar.
+
+\textbf{Lo que no cambia: el modelo final.} En M3, la presión (OR entre 2,6 y 2,8) y la glucosa (entre 6,0 y 6,5) mantienen signo, significancia y magnitud con las tres estrategias. La edad 60+ también es significativa en las tres, pero el mismo sesgo infla su OR de 2,69 a 3,94 al eliminar. Las conclusiones de M3 no dependen de cómo se traten los faltantes; solo la magnitud del efecto de la edad. En precisión, la eliminación ensancha los IC de M3 entre 7\% y 14\% por tener menos pacientes. Su AUC ``propio'' más alto (0,869) es un espejismo, porque su prueba no incluye a los 16 enfermos con registros incompletos, los más difíciles. En el subconjunto común, las tres estrategias discriminan casi igual (0,866--0,869).
+
+\textbf{Recomendaciones.} (1) No eliminar pacientes con faltantes: se pierde el 20\% de los enfermos, y no al azar. (2) Imputar por regresión dentro del entrenamiento y sin el diagnóstico cuando existan predictores del valor faltante. (3) No usar como predictor el hecho de que un dato falte. (4) Tener presente que la imputación determinista trata lo imputado como medido, por lo que los IC son algo optimistas; la imputación múltiple incorpora esa incertidumbre, pero queda fuera del alcance del curso. (5) En la recolección futura, medir la glucosa a todos los pacientes: el mayor problema no es la técnica, sino que el faltante depende del diagnóstico.
+
+% =====================================================================
+\section{Síntesis integrada e informe final}
+
+\textbf{Resumen ejecutivo.} Con tres datos de una consulta de rutina, \textbf{presión arterial, glucosa y si el paciente tiene 60 años o más}, un modelo de regresión logística distingue a los pacientes con ERC con un AUC de \textbf{0,84} (IC [0,76; 0,90]) en pacientes que no se usaron para ajustarlo, y detecta al 84\% de los enfermos. Cada 10~mmHg de presión multiplican las odds de ERC por 1,9; cada 50~mg/dl de glucosa, por 3,5; y tener 60 años o más, por 2,7. Los tres efectos son estables en 1.000 remuestras bootstrap y significativos con las tres estrategias de faltantes.
+
+\textbf{Introducción.} La ERC avanza en silencio y su detección requiere exámenes de laboratorio. El problema es decidir, bajo incertidumbre, \emph{a quién} pedirle esos exámenes. El conjunto tiene 400 pacientes (250 con ERC y 150 controles) y 24 variables clínicas. Sus dificultades son faltantes no aleatorios, atípicos reales y un diseño caso-control con controles seleccionados sin hipertensión, diabetes ni anemia.
+
+\textbf{Metodología integrada.} \emph{S1} describió los datos, corrigió cuatro valores imposibles y separó los factores de riesgo previos (edad, presión, glucosa) de las secuelas del daño renal. Esa separación es la base del modelo. \emph{S2} validó esas asociaciones por remuestreo, mostró que los faltantes se concentran en los enfermos y evaluó la regla 60+ con Monte Carlo. \emph{F2} ajustó un primer modelo (AUC 0,82) y propuso mejoras. \emph{S3} las retomó según la retroalimentación del docente: imputó la glucosa por regresión, sin el diagnóstico y sin indicador de faltante; comparó tres modelos con AIC y BIC; evaluó la estabilidad de los parámetros con bootstrap; eligió el umbral según el costo de los errores; y evaluó y descartó la presión ordinal. La validación cruzada, la calibración y la imputación múltiple se dejaron fuera por exceder el alcance del curso.
+
+\textbf{Resultados y discusión crítica.} El modelo final es parsimonioso, sin multicolinealidad (VIF $< 1{,}1$) y con todos sus parámetros estables. Las limitaciones son cuatro. Primero, el \textbf{diseño con controles seleccionados} (que nunca superan 80~mmHg ni 140~mg/dl) infla los OR y la especificidad. Segundo, la \textbf{muestra es pequeña y de un solo hospital}: hay 120 pacientes de prueba (el IC del AUC es de $\pm 0{,}07$) y no hay validación externa. Tercero, la \textbf{imputación es determinista}: encoge la DE de la glucosa en 4,5\% y los IC son algo optimistas. Cuarto, los \textbf{datos son transversales}: el modelo distingue enfermos de controles, pero no predice quién desarrollará ERC.
+
+\textbf{Conclusiones y recomendaciones.} (1) Para priorizar el examen renal bastan la presión, la glucosa y saber si el paciente tiene 60 años o más. (2) La edad importa como umbral, no año a año: la edad lineal de F2 es inestable y la regla 60+ de S2 es estable. (3) El modelo mejora a la regla 60+ sola: con umbral 0,5 detecta al 84\% de los enfermos, frente al 49\%, con un VPP similar; con umbral 0,36 la detección sube a 88\%, a cambio de más exámenes. (4) No se debe eliminar a los pacientes con datos incompletos, porque se descartan enfermos jóvenes y se exagera el efecto de la edad. (5) Las probabilidades sirven para \emph{ordenar} pacientes, no como riesgo absoluto, porque la muestra tiene 62,5\% de enfermos. (6) Hipertensión, diabetes y hemoglobina quedan fuera por razones distintas: el efecto de las dos primeras no se puede estimar en esta muestra, y la hemoglobina es una secuela que se altera cuando la ERC ya avanzó. El siguiente paso es una validación externa en atención primaria, con prevalencia real.
+
+% =====================================================================
+\section{Presentación del proyecto}
+
+{\small\itshape\color{gris}La presentación es un video grupal de 10 minutos. Se propone el siguiente guion.}
+
+El video sigue la progresión del proyecto en cinco bloques de dos minutos. Cada integrante presenta un bloque y el cierre se comparte, para asegurar una participación equitativa. \textbf{Bloque 1 (0:00--2:00):} el problema de decisión, el dataset de 400 pacientes y el diseño caso-control. \textbf{Bloque 2 (2:00--4:00):} los hallazgos de S1 y S2 (factores de riesgo frente a secuelas, asociaciones validadas, faltantes no aleatorios y regla 60+) y el modelo inicial de F2. \textbf{Bloque 3 (4:00--6:00):} la imputación por regresión, la comparación de estrategias (Figura~\ref{fig:imp}, Tabla~\ref{tab:estr}) y la selección entre los tres modelos con AIC y BIC (Tabla~\ref{tab:modelos}). \textbf{Bloque 4 (6:00--8:00):} la estabilidad bootstrap (Figura~\ref{fig:boot}), los diagnósticos, el desempeño y el umbral por costo con el VPP poblacional (Tabla~\ref{tab:vpp}). \textbf{Bloque 5 (8:00--10:00):} el impacto de la imputación (Figura~\ref{fig:impacto}), las conclusiones, las limitaciones y las decisiones clínicas que habilita el modelo.
+
+% =====================================================================
+\section{Bibliografía}
+
+\begin{list}{}{\setlength{\leftmargin}{1.5em}\setlength{\itemindent}{-1.5em}\setlength{\itemsep}{0.1em}\setlength{\parsep}{0pt}}
+\small
+\item Albert, A. y Anderson, J. A. (1984). On the existence of maximum likelihood estimates in logistic regression models. \textit{Biometrika, 71}(1), 1--10. \url{https://doi.org/10.1093/biomet/71.1.1}
+\item Burnham, K. P. y Anderson, D. R. (2002). \textit{Model selection and multimodel inference: A practical information-theoretic approach} (2.\textsuperscript{a} ed.). Springer.
+\item Efron, B. y Tibshirani, R. J. (1993). \textit{An introduction to the bootstrap}. Chapman \& Hall/CRC. \url{https://doi.org/10.1201/9780429246593}
+\item Firth, D. (1993). Bias reduction of maximum likelihood estimates. \textit{Biometrika, 80}(1), 27--38. \url{https://doi.org/10.1093/biomet/80.1.27}
+\item Hanley, J. A. y McNeil, B. J. (1982). The meaning and use of the area under a receiver operating characteristic (ROC) curve. \textit{Radiology, 143}(1), 29--36. \url{https://doi.org/10.1148/radiology.143.1.7063747}
+\item Hill, N. R., Fatoba, S. T., Oke, J. L., Hirst, J. A., O'Callaghan, C. A., Lasserson, D. S. y Hobbs, F. D. R. (2016). Global prevalence of chronic kidney disease: A systematic review and meta-analysis. \textit{PLOS ONE, 11}(7), e0158765. \url{https://doi.org/10.1371/journal.pone.0158765}
+\item Hosmer, D. W., Lemeshow, S. y Sturdivant, R. X. (2013). \textit{Applied logistic regression} (3.\textsuperscript{a} ed.). Wiley.
+\item James, G., Witten, D., Hastie, T. y Tibshirani, R. (2013). \textit{An introduction to statistical learning: With applications in R}. Springer. \url{https://doi.org/10.1007/978-1-4614-7138-7}
+\item Little, R. J. A. y Rubin, D. B. (2019). \textit{Statistical analysis with missing data} (3.\textsuperscript{a} ed.). Wiley.
+\item Maidana, J. P. (2026). \textit{Apuntes de Estadística Computacional para la Toma de Decisiones} [Material del curso]. Universidad Andrés Bello.
+\item McFadden, D. (1974). Conditional logit analysis of qualitative choice behavior. En P. Zarembka (Ed.), \textit{Frontiers in econometrics} (pp. 105--142). Academic Press.
+\item McFadden, D. (1979). Quantitative methods for analysing travel behaviour of individuals: Some recent developments. En D. A. Hensher y P. R. Stopher (Eds.), \textit{Behavioural travel modelling} (pp. 279--318). Croom Helm.
+\item Pedregosa, F., Varoquaux, G., Gramfort, A., et al. (2011). Scikit-learn: Machine learning in Python. \textit{Journal of Machine Learning Research, 12}, 2825--2830.
+\item Rubini, L., Soundarapandian, P. y Eswaran, P. (2015). \textit{Chronic kidney disease} [Conjunto de datos]. UCI Machine Learning Repository. \url{https://doi.org/10.24432/C5G020}
+\item Seabold, S. y Perktold, J. (2010). statsmodels: Econometric and statistical modeling with Python. En \textit{Proceedings of the 9th Python in Science Conference} (pp. 92--96). \url{https://doi.org/10.25080/Majora-92bf1922-011}
+\item van Buuren, S. (2018). \textit{Flexible imputation of missing data} (2.\textsuperscript{a} ed.). CRC Press.
+\end{list}
+
+\end{document}
